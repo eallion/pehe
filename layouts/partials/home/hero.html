@@ -37,7 +37,7 @@
   <!-- Hero Caption / Info Badge (Bing Daily or Custom heroStyleInfo, supports HTML) -->
   {{- $heroStyleInfo := site.Params.heroStyleInfo | default site.Params.hero_style_info -}}
   {{- $heroStyleFmt := lower (site.Params.heroStyleFmt | default site.Params.hero_style_fmt | default "") -}}
-  {{- if or (eq $heroStyle "bing") (eq $heroStyleFmt "bing") $heroStyleInfo -}}
+  {{- if or (eq $heroStyle "bing") $heroStyleInfo -}}
     {{- partial "home/hero-bing-caption.html" . -}}
   {{- end -}}
 
@@ -199,70 +199,13 @@
       </div>
     </div>
 
-  </div>
+    {{- if eq $heroStyle "pehe" }}
+    <!-- pehe 默认 hero：最新文章卡片作为首屏下半部分 -->
+    <div class="ds-hero-feature ds-hero-enter" style="--enter-y:20px;animation-duration:0.9s;animation-delay:0.55s">
+      {{- partial "home/feature.html" . -}}
+    </div>
+    {{- end }}
 
-  <!-- Hero Bottom Section (Modern Interactive Glass Announcement Card - Desktop only: md+) -->
-  <div
-    class="ds-hero-bottom ds-hero-enter z-10 hidden md:flex flex-col items-center gap-3 md:gap-4 px-4 text-center pointer-events-none w-full max-w-4xl mx-auto md:absolute md:bottom-8 md:left-0 md:right-0"
-    style="--enter-y:24px;--enter-blur:8px;animation-duration:0.9s;animation-delay:0.5s">
-    {{- $latestPosts := first 1 (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) -}}
-    {{- if eq (len $latestPosts) 0 -}}
-    {{- $latestPosts = first 1 (where .Site.RegularPages "Kind" "page") -}}
-    {{- end -}}
-    {{- range $latestPosts -}}
-    <a href="{{ .RelPermalink }}"
-      class="ds-hero-latest-card group relative flex flex-col items-center gap-2 px-5 py-3.5 sm:px-6 sm:py-4 rounded-ds-media border transition-all duration-300 max-w-2xl w-full mx-auto cursor-pointer no-underline pointer-events-auto">
-
-      <!-- Row 1: Badges & Meta Info -->
-      <div class="ds-latest-meta flex flex-wrap items-center justify-center gap-2 text-xs">
-        <span class="ds-badge-wrapper inline-flex items-center rounded-[6px] p-[1px]">
-          <span class="ds-badge-inner px-2 py-0.5 rounded-[5px] font-mono text-[11px] font-semibold uppercase tracking-wider">New</span>
-        </span>
-
-        {{ with .Params.categories }}
-        {{ range first 1 . }}
-        <span class="ds-meta-dot w-1 h-1 rounded-full"></span>
-        <span class="ds-meta-cat font-medium">{{ . }}</span>
-        {{ end }}
-        {{ end }}
-
-        <span class="ds-meta-dot w-1 h-1 rounded-full"></span>
-        <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "Jan 02, 2006" }}</time>
-
-        <span class="ds-meta-dot w-1 h-1 rounded-full hidden sm:inline-block"></span>
-        <span class="hidden sm:inline-block">{{ .ReadingTime }} 分钟阅读</span>
-      </div>
-
-      <!-- Row 2: Title with Hover Arrow Indicator -->
-      <div
-        class="ds-latest-title flex items-center justify-center gap-2 text-lg sm:text-xl md:text-2xl font-bold tracking-tight transition-colors text-center leading-snug">
-        <span class="line-clamp-1">{{ .Title }}</span>
-        <svg
-          class="ds-latest-arrow size-4.5 w-4.5 h-4.5 sm:size-5 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-1 shrink-0"
-          xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12h14"></path>
-          <path d="m12 5 7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <!-- Row 3: Summary / Excerpt Snippet -->
-      {{ $summaryText := "" }}
-      {{ if .Description }}
-      {{ $summaryText = .Description }}
-      {{ else if .Params.summary }}
-      {{ $summaryText = .Params.summary }}
-      {{ else if .Summary }}
-      {{ $summaryText = .Summary | plainify }}
-      {{ end }}
-      {{ with $summaryText }}
-      <p class="ds-latest-summary text-xs sm:text-[13px] line-clamp-1 max-w-xl text-center font-normal leading-relaxed m-0">
-        {{ . | truncate 80 }}
-      </p>
-      {{ end }}
-
-    </a>
-    {{- end -}}
   </div>
 
 </section>
@@ -444,65 +387,6 @@
     }
   }
 
-  .ds-hero-bottom {
-    position: relative;
-    z-index: 10;
-    pointer-events: none;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  @media (min-width: 768px) {
-    .ds-hero-bottom {
-      display: flex;
-      position: absolute;
-      bottom: 24px;
-      left: 0;
-      right: 0;
-      margin-left: auto;
-      margin-right: auto;
-      width: 100%;
-      max-width: 56rem;
-      padding-left: 1rem;
-      padding-right: 1rem;
-      transform: none;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .ds-hero-bottom {
-      bottom: 32px;
-    }
-  }
-
-  /* Latest Post Card: Scroll-Linked Progressive Blur, Scale Down & Fade Dissolve */
-  .ds-hero-latest-card {
-    pointer-events: auto;
-    --ds-scroll-opacity: 1;
-    --ds-scroll-scale: 1;
-    --ds-scroll-blur: 0px;
-    --ds-scroll-y: 0px;
-    opacity: var(--ds-scroll-opacity);
-    transform: translate3d(0, var(--ds-scroll-y), 0) scale(var(--ds-scroll-scale));
-    filter: blur(var(--ds-scroll-blur));
-    transform-origin: center bottom;
-    will-change: opacity, transform, filter;
-    transition: opacity 0.08s ease-out, transform 0.08s ease-out, filter 0.08s ease-out;
-    border-color: rgba(255, 255, 255, 0.08);
-    background-color: rgba(0, 0, 0, 0.1);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  }
-
-  .ds-hero-latest-card:hover {
-    border-color: rgba(255, 255, 255, 0.18);
-    background-color: rgba(0, 0, 0, 0.18);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
-  }
-
   /* Bing Daily Caption: Scroll-Linked Progressive Blur, Scale Down & Fade Dissolve */
   .ds-bing-caption {
     --ds-scroll-opacity: 1;
@@ -522,42 +406,6 @@
     opacity: var(--ds-scroll-opacity);
   }
 
-  .ds-latest-meta,
-  .ds-latest-summary {
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .ds-badge-wrapper {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.04) 65%, rgba(255, 255, 255, 0.28) 100%);
-    box-shadow: 0 0 12px rgba(255, 255, 255, 0.08);
-  }
-
-  .ds-badge-inner {
-    background-color: rgba(0, 0, 0, 0.3);
-    color: rgba(255, 255, 255, 0.95);
-  }
-
-  .ds-meta-dot {
-    background-color: rgba(255, 255, 255, 0.3);
-  }
-
-  .ds-meta-cat {
-    color: rgba(103, 232, 249, 0.9);
-  }
-
-  .ds-latest-title {
-    color: #ffffff;
-  }
-
-  .ds-latest-arrow {
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .ds-hero-latest-card:hover .ds-latest-title,
-  .ds-hero-latest-card:hover .ds-latest-arrow {
-    color: #67e8f9;
-  }
-
   .ds-terminal-box {
     border-color: rgba(255, 255, 255, 0.08);
     background-color: rgba(0, 0, 0, 0.1);
@@ -568,6 +416,58 @@
 
   .ds-terminal-header {
     border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* ── pehe 默认 hero：标题区 + 统计终端 + 最新文章，整体占满首屏 ── */
+  .ds-hero-pehe .ds-hero-feature {
+    grid-column: 1 / -1;
+    order: 3;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ds-hero-pehe .ds-hero-feature > section {
+    margin-block: 0;
+    padding: clamp(14px, 2.2vh, 26px);
+    border-radius: clamp(14px, 2vh, 24px);
+  }
+
+  .ds-hero-pehe .ds-hero-feature figure {
+    border-radius: clamp(10px, 1.4vh, 18px);
+  }
+
+  @media (min-width: 768px) {
+    .ds-hero-pehe .ds-hero-feature figure {
+      aspect-ratio: 21 / 9;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .ds-hero-root.ds-hero-pehe {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+
+    .ds-hero-pehe .ds-hero-content {
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
+      min-height: 100vh;
+      min-height: 100svh;
+      align-content: center;
+      gap: clamp(18px, 3vh, 44px);
+      padding-top: calc(var(--ds-header-h, 89px) + clamp(8px, 1.6vh, 28px));
+      padding-bottom: clamp(16px, 2.4vh, 40px);
+    }
+  }
+
+  /* 短屏（1080p 以下、1366x768 等）改为顶端对齐，避免标题被推出视口 */
+  @media (min-width: 768px) and (max-height: 900px) {
+    .ds-hero-pehe .ds-hero-content {
+      align-content: start;
+    }
   }
 
   /* Pehe Style Clean White Background & Typography */
@@ -663,89 +563,6 @@
 
   .ds-hero-pehe .ds-tab-btn:not(.is-active):hover {
     color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-hero-latest-card {
-    border-color: rgba(0, 0, 0, 0.08);
-    background-color: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.06), 0 2px 8px -2px rgba(0, 0, 0, 0.04);
-  }
-
-  .ds-hero-pehe .ds-hero-latest-card:hover {
-    border-color: rgba(0, 0, 0, 0.16);
-    background-color: #ffffff;
-    box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.1);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-latest-card {
-    border-color: rgba(255, 255, 255, 0.1);
-    background-color: rgba(28, 33, 40, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-latest-card:hover {
-    border-color: rgba(255, 255, 255, 0.18);
-    background-color: rgba(28, 33, 40, 0.82);
-  }
-
-  .ds-hero-pehe .ds-latest-meta,
-  .ds-hero-pehe .ds-latest-summary {
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-badge-wrapper {
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.04) 100%);
-    box-shadow: none;
-  }
-
-  .dark .ds-hero-pehe .ds-badge-wrapper {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 100%);
-  }
-
-  .ds-hero-pehe .ds-badge-inner {
-    background-color: rgba(0, 0, 0, 0.05);
-    color: var(--ds-color-text-primary);
-  }
-
-  .dark .ds-hero-pehe .ds-badge-inner {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-  }
-
-  .ds-hero-pehe .ds-meta-dot {
-    background-color: rgba(0, 0, 0, 0.2);
-  }
-
-  .dark .ds-hero-pehe .ds-meta-dot {
-    background-color: rgba(255, 255, 255, 0.3);
-  }
-
-  .ds-hero-pehe .ds-meta-cat {
-    color: #0284c7;
-  }
-
-  .dark .ds-hero-pehe .ds-meta-cat {
-    color: #67e8f9;
-  }
-
-  .ds-hero-pehe .ds-latest-title {
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-latest-arrow {
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-hero-latest-card:hover .ds-latest-title,
-  .ds-hero-pehe .ds-hero-latest-card:hover .ds-latest-arrow {
-    color: var(--ds-color-brand);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-latest-card:hover .ds-latest-title,
-  .dark .ds-hero-pehe .ds-hero-latest-card:hover .ds-latest-arrow {
-    color: #67e8f9;
   }
 
   .ds-hero-pehe .ds-w-more {
@@ -1608,7 +1425,6 @@
       document.body.classList.add('ds-hero-pehe');
       {{- end -}}
       const header = document.getElementById('page-header');
-      const latestCard = document.querySelector('.ds-hero-latest-card');
       const bingCaption = document.getElementById('ds-bing-caption');
 
       const updateHeaderHeight = () => {
@@ -1632,8 +1448,8 @@
           }
         }
 
-        // Hero bottom card & Bing daily caption scroll-linked dissolve (progressive blur, scale down & fade out)
-        if (latestCard || bingCaption) {
+        // Bing 每日一图说明：滚动时渐进模糊、缩小并淡出
+        if (bingCaption) {
           const startScroll = 30; // 滚动超过 30px 后开始产生渐变
           const fadeDistance = Math.max(480, (window.innerHeight || 800) * 0.55); // 动态延续约半屏的平滑过渡距离（~500px）
           const rawProgress = Math.min(1, Math.max(0, (scrollY - startScroll) / fadeDistance));
@@ -1646,34 +1462,17 @@
           const blur = (smooth * 10).toFixed(2);
           const translateY = (smooth * 20).toFixed(1);
 
-          if (latestCard) {
-            latestCard.style.setProperty('--ds-scroll-opacity', opacity);
-            latestCard.style.setProperty('--ds-scroll-scale', scale);
-            latestCard.style.setProperty('--ds-scroll-blur', `${blur}px`);
-            latestCard.style.setProperty('--ds-scroll-y', `${translateY}px`);
+          bingCaption.style.setProperty('--ds-scroll-opacity', opacity);
+          bingCaption.style.setProperty('--ds-scroll-scale', scale);
+          bingCaption.style.setProperty('--ds-scroll-blur', `${blur}px`);
+          bingCaption.style.setProperty('--ds-scroll-y', `${translateY}px`);
 
-            if (rawProgress >= 0.99) {
-              latestCard.style.pointerEvents = 'none';
-              latestCard.style.visibility = 'hidden';
-            } else {
-              latestCard.style.pointerEvents = 'auto';
-              latestCard.style.visibility = 'visible';
-            }
-          }
-
-          if (bingCaption) {
-            bingCaption.style.setProperty('--ds-scroll-opacity', opacity);
-            bingCaption.style.setProperty('--ds-scroll-scale', scale);
-            bingCaption.style.setProperty('--ds-scroll-blur', `${blur}px`);
-            bingCaption.style.setProperty('--ds-scroll-y', `${translateY}px`);
-
-            if (rawProgress >= 0.99) {
-              bingCaption.style.pointerEvents = 'none';
-              bingCaption.style.visibility = 'hidden';
-            } else if (bingCaption.classList.contains('is-loaded')) {
-              bingCaption.style.pointerEvents = 'auto';
-              bingCaption.style.visibility = 'visible';
-            }
+          if (rawProgress >= 0.99) {
+            bingCaption.style.pointerEvents = 'none';
+            bingCaption.style.visibility = 'hidden';
+          } else if (bingCaption.classList.contains('is-loaded')) {
+            bingCaption.style.pointerEvents = 'auto';
+            bingCaption.style.visibility = 'visible';
           }
         }
 

@@ -1,10 +1,15 @@
 {{ define "main" }}
 
+{{- $heroStyle := site.Params.heroStyle | default site.Params.hero_style | default "dsh" -}}
+
 {{ if .Site.Params.hero }}
 	{{- partial "home/hero.html" . -}}
 {{ end }}
 
-{{- partial "home/feature.html" . -}}
+{{/* pehe 风格把最新文章放进 hero 首屏，这里不再重复渲染 */}}
+{{ if or (not .Site.Params.hero) (ne $heroStyle "pehe") }}
+	{{- partial "home/feature.html" . -}}
+{{ end }}
 
 {{ with .Site.Params.selection_category }}
 	{{- partial "home/selection.html" (dict "ctx" $ "cat" .) -}}

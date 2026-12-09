@@ -2,7 +2,7 @@
 {{- $heroStyle := lower (site.Params.heroStyle | default site.Params.hero_style | default "dsh") -}}
 {{- $heroStyleFmt := lower (site.Params.heroStyleFmt | default site.Params.hero_style_fmt | default "") -}}
 {{- $heroStyleInfo := site.Params.heroStyleInfo | default site.Params.hero_style_info -}}
-{{- $isBing := or (eq $heroStyle "bing") (eq $heroStyleFmt "bing") -}}
+{{- $isBing := eq $heroStyle "bing" -}}
 {{- $isVideo := or (eq $heroStyle "video") (eq $heroStyleFmt "mp4") (eq $heroStyleFmt "dogecloud") (eq $heroStyleFmt "aliyun") (eq $heroStyleFmt "tencent") -}}
 {{- $hasLink := false -}}
 {{- if $heroStyleInfo -}}

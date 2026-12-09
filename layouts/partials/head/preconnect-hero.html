@@ -2,7 +2,7 @@
 {{- if .IsHome -}}
   {{- $heroStyle := lower (site.Params.heroStyle | default site.Params.hero_style | default "dsh") -}}
   {{- $heroStyleFmt := lower (site.Params.heroStyleFmt | default site.Params.hero_style_fmt | default "") -}}
-  {{- $isBing := or (eq $heroStyle "bing") (eq $heroStyleFmt "bing") -}}
+  {{- $isBing := eq $heroStyle "bing" -}}
   {{- if $isBing -}}
     {{- $src := site.Params.heroStyleUrl | default site.Params.heroStyleURL | default site.Params.hero_style_url | default site.Params.imageUrl | default site.Params.imageURL | default "https://api.eallion.com/bing?type=image" -}}
     {{- with urls.Parse $src -}}
