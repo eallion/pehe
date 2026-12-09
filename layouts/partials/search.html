@@ -263,6 +263,60 @@
 	  totalResults = 0;
 	}
 
+	// 新鲜度权重：相关度归一化后，5% 以内的差距可以由「更新的文章」反超
+	const FRESHNESS_WEIGHT = 0.05;
+	// 客户端一次最多取回多少条；超过时分批取，保证重排基于完整结果集
+	const RESULT_BATCH = 500;
+	const MAX_TOTAL_RESULTS = 5000;
+
+	// 取回全部命中，Hugo 客户端默认只取 limit 条
+	async function fetchAllResults(client, query) {
+	  const all = [];
+	  let offset = 0;
+	  while (offset < MAX_TOTAL_RESULTS) {
+		const response = await client.search(query, { limit: RESULT_BATCH, offset });
+		const batch = response.results || [];
+		all.push(...batch);
+		offset += batch.length;
+		if (!batch.length || offset >= (response.total || 0)) break;
+	  }
+	  return all;
+	}
+
+	function resultTime(result) {
+	  const date = dateMap.get(result.pageUrl);
+	  const time = date ? Date.parse(date) : NaN;
+	  return Number.isFinite(time) ? time : 0;
+	}
+
+	// 排序：以归一化相关度为主，叠加结果集内的相对新近度。
+	// 新近度最大只贡献 FRESHNESS_WEIGHT，分数差距超过这个比例时时间无法改变顺序。
+	function rankResults(results) {
+	  if (!results.length) return results;
+
+	  const topScore = Math.max(...results.map((result) => result.score || 0)) || 1;
+	  const entries = results.map((result) => ({ result, time: resultTime(result) }));
+	  const times = entries.map((entry) => entry.time);
+	  const minTime = Math.min(...times);
+	  const maxTime = Math.max(...times);
+	  const span = maxTime - minTime;
+
+	  const ranked = entries.map(({ result, time }) => {
+		const recency = span > 0 ? (time - minTime) / span : 0;
+		return {
+		  result,
+		  rank: (result.score || 0) / topScore + FRESHNESS_WEIGHT * recency
+		};
+	  });
+
+	  ranked.sort((a, b) => {
+		if (b.rank !== a.rank) return b.rank - a.rank;
+		return (b.result.score || 0) - (a.result.score || 0);
+	  });
+
+	  return ranked.map((item) => item.result);
+	}
+
 	// 执行搜索
 	async function performSearch(query, page) {
 	  const id = ++requestId;
@@ -285,10 +339,8 @@
 		if (id !== requestId) return;
 
 		const startTime = performance.now();
-		const response = await client.search(query, {
-		  limit: RESULTS_PER_PAGE,
-		  offset: (page - 1) * RESULTS_PER_PAGE,
-		});
+		const allResults = await fetchAllResults(client, query);
+		const ranked = rankResults(allResults);
 		const duration = Math.round(performance.now() - startTime);
 
 		if (id !== requestId) return;
@@ -296,7 +348,7 @@
 
 		currentQuery = query;
 		currentPage = page;
-		totalResults = response.total || 0;
+		totalResults = ranked.length;
 
 		if (!totalResults) {
 		  if (noResults) noResults.classList.remove('hidden');
@@ -308,7 +360,8 @@
 		  stats.classList.remove('hidden');
 		}
 
-		renderResults(response.results || [], query);
+		const pageStart = (page - 1) * RESULTS_PER_PAGE;
+		renderResults(ranked.slice(pageStart, pageStart + RESULTS_PER_PAGE), query);
 		renderPagination();
 	  } catch (err) {
 		if (id !== requestId) return;
