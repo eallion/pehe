@@ -40,7 +40,7 @@
 			{{- if $isLocal }}
 				{{- with $img := resources.Get .Params.image }}
 					{{- $img := $img.Resize "1200x" }}
-					<img fetchpriority="high" loading="lazy"
+					<img loading="lazy" decoding="async"
 						class="object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
 						src="{{ $img.RelPermalink }}"
 						alt="{{ $.Name }}" width="{{ $img.Width }}" height="{{ $img.Height }}" style="width: 100%; height: 100%; object-fit: cover;">
@@ -69,7 +69,7 @@
 					{{- if eq $fallback "" }}
 						{{- $fallback = .Site.Params.defaultFeature -}}
 					{{- end }}
-					<img fetchpriority="high" loading="lazy"
+					<img loading="lazy" decoding="async"
 						class="object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
 						src="{{ $fallback }}"
 						alt="{{ $.Name }}" style="width: 100%; height: 100%; object-fit: cover;">
@@ -79,7 +79,7 @@
 			{{- /* 覆盖层：在图片上居中显示标题与作者 id */}}
 			<div class="absolute inset-0 z-20 bg-black/40 group-hover:bg-black/50 transition-colors duration-500 pointer-events-none"></div>
 			<div class="absolute inset-0 z-30 flex flex-col items-center justify-center text-center p-6 pointer-events-none not-prose">
-				<h3 class="w-full text-white font-bold text-shadow-lg/30 leading-tight">{{- partial "title.html" . -}}</h3>
+				<h2 class="w-full text-white font-bold text-shadow-lg/30 leading-tight">{{- partial "title.html" . -}}</h2>
 				{{- if ne $authorID "" }}
 					<div class="mt-4 text-white/90 text-sm md:text-base font-medium text-shadow-lg/30">
 						@{{ $authorID }}
@@ -95,7 +95,7 @@
 				</span>
 				<a class="before:content-[''] before:z-10 before:top-0 before:right-0 before:left-0 before:bottom-0 before:absolute before:pointer-events-auto" href="{{ .RelPermalink }}">{{- partial "title.html" . -}}</a></h2>
 			<time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}">{{ .Date.Format "Jan 02, 2006" }}</time>
-			<p class="mt-4 text-normal leading-normal text-zinc-600 dark:text-text-dimmed-secondary line-clamp-5">{{ .Params.summary }}</p>
+			<p class="mt-4 text-normal leading-normal text-zinc-600 dark:text-text-dimmed-secondary line-clamp-5">{{ .RawSummary }}</p>
 		</div>
 
 	</section>

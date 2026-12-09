@@ -106,7 +106,7 @@
       {{- if $isLocal }}
       {{- with $image := resources.Get .Params.image }}
       {{- $image := $image.Resize "750x" }}
-      <img class="rounded-lg" src="{{ $image.RelPermalink }}" alt="{{ .Params.title }}" width="{{ $image.Width }}"
+      <img class="rounded-lg" src="{{ $image.RelPermalink }}" alt="{{ .Title }}" width="{{ $image.Width }}"
         height="{{ $image.Height }}" style="width: 100%; height: 100%; object-fit: cover;">
       {{- end }}
       {{- else }}
@@ -144,7 +144,7 @@
           {{- if eq $fallback "" }}
           {{- $fallback = .Site.Params.defaultFeature -}}
           {{- end }}
-          <img class="rounded-lg object-cover" src="{{ $fallback }}" alt="{{ .Params.title | default .Title }}"
+          <img class="rounded-lg object-cover" src="{{ $fallback }}" alt="{{ .Title }}"
             loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
         </picture>
         {{- end }}
@@ -173,7 +173,7 @@
         </div>
         <div
           class="absolute inset-0 z-30 flex flex-col items-center justify-center text-center p-6 pointer-events-none not-prose">
-          <h3 class="w-full text-white font-bold text-shadow-lg/30 leading-tight">{{- partial "title.html" . -}}</h3>
+          <p class="w-full text-white font-bold text-shadow-lg/30 leading-tight">{{- partial "title.html" . -}}</p>
           {{- if ne $authorID "" }}
           <div class="mt-4 text-white/90 text-sm md:text-base font-medium text-shadow-lg/30">
             @{{ $authorID }}

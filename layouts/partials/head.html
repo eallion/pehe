@@ -50,7 +50,8 @@
 <!-- Dynamic title for SEO -->
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" .Title site.Title }}{{ end }}</title>
 <!-- Dynamic description for SEO -->
-<meta name="description" content="{{ if .IsHome }}{{ .Site.Params.description }}{{ else }}{{ .Params.description }}{{ end }}">
+{{- $description := partial "head/description.html" . -}}
+<meta name="description" content="{{ $description }}">
 
 <!-- Canonical -->
 <link rel="canonical" href="{{ .Permalink }}" />
@@ -67,7 +68,7 @@
   {{- $ogImage = .Params.image | default site.Params.defaultFeature -}}
 {{- end -}}
 <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}" />
-<meta property="og:description" content="{{ if .IsHome }}{{ .Site.Params.description }}{{ else }}{{ .Params.description | default .Summary }}{{ end }}" />
+<meta property="og:description" content="{{ $description }}" />
 <meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}" />
 <meta property="og:url" content="{{ .Permalink }}" />
 <meta property="og:image" content="{{ $ogImage }}" />
@@ -76,7 +77,7 @@
 <!-- Twitter Cards -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}" />
-<meta name="twitter:description" content="{{ if .IsHome }}{{ .Site.Params.description }}{{ else }}{{ .Params.description | default .Summary }}{{ end }}" />
+<meta name="twitter:description" content="{{ $description }}" />
 <meta name="twitter:image" content="{{ $ogImage }}" />
 {{ with .Site.Params.social }}
 	{{ range . }}

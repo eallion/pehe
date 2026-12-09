@@ -1,0 +1,30 @@
+{{- /* 生成用于 meta description / og:description / JSON-LD 的纯文本描述。
+
+  优先级：
+  1. 首页使用站点描述
+  2. 标签/分类/作者等 term 页按词条生成，避免出现空白或全站雷同的描述
+  3. taxonomy 列表页按分类名生成
+  4. 其余页面依次回退：front matter description -> 页面摘要 -> 站点描述
+*/ -}}
+{{- $description := "" -}}
+{{- if .IsHome -}}
+  {{- $description = site.Params.description -}}
+{{- else if and (eq .Kind "term") (gt (len .Pages) 0) -}}
+  {{- $description = printf "「%s」下的全部文章，共 %d 篇。" .Title (len .Pages) -}}
+{{- else if and (eq .Kind "taxonomy") (gt (len .Pages) 0) -}}
+  {{- $description = printf "本站全部 %s，共 %d 个。" .Title (len .Pages) -}}
+{{- else if and (eq .Kind "section") (gt (len .Pages) 0) -}}
+  {{- $description = printf "「%s」共 %d 篇文章，按时间归档。" .Title (len .Pages) -}}
+{{- end -}}
+{{- if not $description -}}
+  {{- $description = .Description -}}
+{{- end -}}
+{{- if not $description -}}
+  {{- $description = .Summary | plainify -}}
+{{- end -}}
+{{- if not $description -}}
+  {{- $description = site.Params.description -}}
+{{- end -}}
+{{- /* 自动摘要以标题开头时会带出标题锚点的 "#"，去掉开头的标记符号 */ -}}
+{{- $description = $description | plainify | replaceRE "^\\s*#+\\s+" "" | chomp | truncate 160 -}}
+{{- return $description -}}

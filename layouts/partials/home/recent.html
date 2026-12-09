@@ -9,8 +9,8 @@
 	<div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-10">
 
 		{{ $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections }}
-		{{ $paginatedPages := .Paginate $pages }}
-		{{ $filteredPages := after 1 $paginatedPages.Pages }}
+		{{/* 首页只展示一屏卡片，不做分页：原先 .Paginate 会额外生成 57 个空的分页页 */}}
+		{{ $filteredPages := after 1 $pages | first 9 }}
 		{{ range $filteredPages }}
 
 			{{- partial "content/card" . -}}
@@ -22,7 +22,7 @@
 	<!-- Read More -->
 
 	<div class="flex items-center mt-10">
-		<a class="border border-gray-200 dark:border-border-dimmed-primary rounded-full px-6 py-2 hover:bg-zinc-200 dark:hover:bg-bg-dimmed-subtle" href="/blog" target="_self" aria-label="blog" alt="blog">Read More →</a>
+		<a class="border border-gray-200 dark:border-border-dimmed-primary rounded-full px-6 py-2 hover:bg-zinc-200 dark:hover:bg-bg-dimmed-subtle" href="/blog" target="_self">Read More →</a>
 	</div>
 
 </section>
