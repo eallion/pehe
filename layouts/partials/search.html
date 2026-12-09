@@ -289,32 +289,60 @@
 	  return Number.isFinite(time) ? time : 0;
 	}
 
-	// 排序：以归一化相关度为主，叠加结果集内的相对新近度。
-	// 新近度最大只贡献 FRESHNESS_WEIGHT，分数差距超过这个比例时时间无法改变顺序。
-	function rankResults(results) {
+	// 查询词：去掉引号后按空白切分，用于判断命中位置
+	function queryTerms(query) {
+	  return (query || '')
+		.toLowerCase()
+		.replace(/["“”]/g, ' ')
+		.split(/\s+/)
+		.filter(Boolean);
+	}
+
+	function matchesAll(text, terms) {
+	  if (!text) return false;
+	  return terms.every((term) => text.includes(term));
+	}
+
+	// 排序分三层：
+	//   1. 标题命中：都是同一主题，相关度接近，按发布时间倒序
+	//   2. 栏目/面包屑命中：同样按发布时间倒序
+	//   3. 正文命中：相关度为主，分数差距在 5% 以内时由时间打破平局
+	function rankResults(results, query) {
 	  if (!results.length) return results;
 
+	  const terms = queryTerms(query);
 	  const topScore = Math.max(...results.map((result) => result.score || 0)) || 1;
-	  const entries = results.map((result) => ({ result, time: resultTime(result) }));
+	  const entries = results.map((result) => {
+		const titleHit = terms.length > 0 && matchesAll((result.title || '').toLowerCase(), terms);
+		const crumbHit = !titleHit && terms.length > 0 && matchesAll((result.hierarchy || []).join(' ').toLowerCase(), terms);
+		return {
+		  result,
+		  time: resultTime(result),
+		  rank: (result.score || 0) / topScore,
+		  tier: titleHit ? 0 : crumbHit ? 1 : 2
+		};
+	  });
+
 	  const times = entries.map((entry) => entry.time);
 	  const minTime = Math.min(...times);
 	  const maxTime = Math.max(...times);
 	  const span = maxTime - minTime;
 
-	  const ranked = entries.map(({ result, time }) => {
-		const recency = span > 0 ? (time - minTime) / span : 0;
-		return {
-		  result,
-		  rank: (result.score || 0) / topScore + FRESHNESS_WEIGHT * recency
-		};
+	  entries.sort((a, b) => {
+		if (a.tier !== b.tier) return a.tier - b.tier;
+		if (a.tier < 2) {
+		  if (b.time !== a.time) return b.time - a.time;
+		  return b.rank - a.rank;
+		}
+		const recencyA = span > 0 ? (a.time - minTime) / span : 0;
+		const recencyB = span > 0 ? (b.time - minTime) / span : 0;
+		const scoreA = a.rank + FRESHNESS_WEIGHT * recencyA;
+		const scoreB = b.rank + FRESHNESS_WEIGHT * recencyB;
+		if (scoreA !== scoreB) return scoreB - scoreA;
+		return b.rank - a.rank;
 	  });
 
-	  ranked.sort((a, b) => {
-		if (b.rank !== a.rank) return b.rank - a.rank;
-		return (b.result.score || 0) - (a.result.score || 0);
-	  });
-
-	  return ranked.map((item) => item.result);
+	  return entries.map((entry) => entry.result);
 	}
 
 	// 执行搜索
@@ -340,7 +368,7 @@
 
 		const startTime = performance.now();
 		const allResults = await fetchAllResults(client, query);
-		const ranked = rankResults(allResults);
+		const ranked = rankResults(allResults, query);
 		const duration = Math.round(performance.now() - startTime);
 
 		if (id !== requestId) return;
