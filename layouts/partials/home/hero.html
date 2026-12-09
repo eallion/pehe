@@ -418,7 +418,26 @@
     border-bottom-color: rgba(255, 255, 255, 0.06);
   }
 
-  /* ── pehe 默认 hero：标题区 + 统计终端 + 最新文章，整体占满首屏 ── */
+  /* ── pehe 默认 hero：标题区 + 统计终端 + 最新文章 ── */
+  /* pehe 不铺满视口，宽度直接跟随 main 的内容列，与页面其他区块对齐 */
+  .ds-hero-root.ds-hero-pehe {
+    width: auto;
+    max-width: none;
+    left: auto;
+    right: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .ds-hero-pehe .ds-hero-content {
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .ds-hero-pehe .ds-hero-content > :nth-child(2) {
+    min-width: 0;
+  }
+
   .ds-hero-pehe .ds-hero-feature {
     grid-column: 1 / -1;
     order: 3;
@@ -426,20 +445,9 @@
     width: 100%;
   }
 
+  /* feature.html 保持原样，只去掉它自带的上下外边距 */
   .ds-hero-pehe .ds-hero-feature > section {
     margin-block: 0;
-    padding: clamp(14px, 2.2vh, 26px);
-    border-radius: clamp(14px, 2vh, 24px);
-  }
-
-  .ds-hero-pehe .ds-hero-feature figure {
-    border-radius: clamp(10px, 1.4vh, 18px);
-  }
-
-  @media (min-width: 768px) {
-    .ds-hero-pehe .ds-hero-feature figure {
-      aspect-ratio: 21 / 9;
-    }
   }
 
   @media (min-width: 768px) {
@@ -456,24 +464,10 @@
       transform: none;
       min-height: 100vh;
       min-height: 100svh;
-      align-content: center;
+      align-content: safe center;
       gap: clamp(48px, 6vh, 80px);
       padding-top: calc(var(--ds-header-h, 89px) + clamp(40px, 5vh, 72px));
       padding-bottom: clamp(16px, 2.4vh, 40px);
-    }
-  }
-
-  /* 更矮的窗口改为顶端对齐，避免标题被推出视口 */
-  @media (min-width: 768px) and (max-height: 860px) {
-    .ds-hero-pehe .ds-hero-content {
-      align-content: start;
-    }
-  }
-
-  /* 矮屏把卡片图片再压扁，抵消加大的垂直间距，尽量保住一屏 */
-  @media (min-width: 768px) and (max-height: 820px) {
-    .ds-hero-pehe .ds-hero-feature figure {
-      aspect-ratio: 2.8 / 1;
     }
   }
 
