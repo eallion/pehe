@@ -43,7 +43,7 @@
       class="group relative flex flex-col items-end no-underline cursor-pointer select-none">
       <!-- Tooltip (Shows title, date and copyright on hover) -->
       <div id="ds-bing-tooltip"
-        class="absolute bottom-full right-0 mb-2.5 p-3 sm:p-3.5 rounded-xl bg-neutral-950/90 backdrop-blur-xl border border-white/15 text-white/90 text-xs shadow-[0_12px_40px_rgba(0,0,0,0.7)] transition-all duration-200 pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 w-max max-w-[280px] sm:max-w-sm md:max-w-md text-left leading-relaxed">
+        class="absolute bottom-full right-0 mb-2.5 p-3 sm:p-3.5 rounded-xl bg-neutral-950/90 backdrop-blur-xl border border-white/15 text-white/90 text-xs shadow-[0_12px_40px_rgba(0,0,0,0.7)] transition-all duration-200 pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 w-max max-w-[280px] sm:max-w-sm md:max-w-md text-left leading-relaxed">
         <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-white/10">
           <span id="ds-bing-card-title" class="font-semibold text-xs text-white tracking-wide truncate max-w-[190px] sm:max-w-[240px]">
             {{- if $heroStyleInfo -}}{{ $heroStyleInfo | safeHTML }}{{- else -}}必应每日壁纸{{- end -}}
@@ -100,7 +100,6 @@
   var cardDateEl = document.getElementById('ds-bing-card-date');
   var copyrightEl = document.getElementById('ds-bing-copyright');
   var linkEl = document.getElementById('ds-bing-link');
-  var imgEl = document.getElementById('ds-bing-bg-img');
   var hasCustomInfo = {{ if $heroStyleInfo }}true{{ else }}false{{ end }};
 
   // 严格净化 Bing 目标链接，兼顾 cn.bing 与 www.bing 的地区跳转逻辑
@@ -181,11 +180,7 @@
     var cleanUrl = getCleanBingUrl(data);
     if (linkEl) linkEl.href = cleanUrl;
 
-    if (imgEl && data.url && !imgEl.dataset.bingLoaded) {
-      imgEl.src = data.url;
-      if (title) imgEl.alt = title;
-      imgEl.dataset.bingLoaded = 'true';
-    }
+    /* 背景图不在此处替换 src：API 返回的已是当日图片，替换只会重复下载一张 336KB 的同图 */
 
     if (caption) {
       caption.classList.remove('opacity-0', 'pointer-events-none');

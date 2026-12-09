@@ -1063,9 +1063,6 @@
   .ml-4 {
     margin-left: calc(var(--spacing) * 4);
   }
-  .ml-8 {
-    margin-left: calc(var(--spacing) * 8);
-  }
   .ml-auto {
     margin-left: auto;
   }
@@ -1798,10 +1795,6 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
   }
-  .border-l-2 {
-    border-left-style: var(--tw-border-style);
-    border-left-width: 2px;
-  }
   .border-l-4 {
     border-left-style: var(--tw-border-style);
     border-left-width: 4px;
@@ -2305,9 +2298,6 @@
   .pb-1\.5 {
     padding-bottom: calc(var(--spacing) * 1.5);
   }
-  .pb-2 {
-    padding-bottom: calc(var(--spacing) * 2);
-  }
   .pb-3 {
     padding-bottom: calc(var(--spacing) * 3);
   }
@@ -2328,9 +2318,6 @@
   }
   .pl-1 {
     padding-left: var(--spacing);
-  }
-  .pl-4 {
-    padding-left: calc(var(--spacing) * 4);
   }
   .pl-5 {
     padding-left: calc(var(--spacing) * 5);
@@ -2838,9 +2825,6 @@
     -ms-overflow-style: 'none';
   }
   @media (hover: hover) {
-    :is(:where(.group):hover .group-hover\:visible) {
-      visibility: visible;
-    }
     :is(:where(.group):hover .group-hover\:block) {
       display: block;
     }
@@ -2926,6 +2910,13 @@
     :is(:where(.group):hover .group-hover\:opacity-100) {
       opacity: 100%;
     }
+  }
+  :is(:where(.group):focus-visible .group-focus-visible\:translate-y-0) {
+    --tw-translate-y: 0px;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  :is(:where(.group):focus-visible .group-focus-visible\:opacity-100) {
+    opacity: 100%;
   }
   .placeholder\:text-gray-500::placeholder {
     color: var(--color-gray-500);
@@ -3043,9 +3034,6 @@
     }
     .hover\:bg-zinc-200:hover {
       background-color: var(--color-zinc-200);
-    }
-    .hover\:text-blue-500:hover {
-      color: var(--color-blue-500);
     }
     .hover\:text-blue-600:hover {
       color: var(--color-blue-600);
@@ -3997,9 +3985,6 @@
   }
   .dark\:text-zinc-500:where(.dark, .dark *) {
     color: var(--color-zinc-500);
-  }
-  .dark\:text-zinc-800:where(.dark, .dark *) {
-    color: var(--color-zinc-800);
   }
   .dark\:text-zinc-900:where(.dark, .dark *) {
     color: var(--color-zinc-900);

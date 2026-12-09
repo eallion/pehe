@@ -273,12 +273,18 @@
       })();
     </script>
   {{- else if in (slice "tencent" "qcloud" "tcplayer" "vod_tencent") $heroStyleFmt -}}
-    <link href="https://web.sdk.qcloud.com/player/tcplayer/release/v5.1.0/tcplayer.min.css" rel="stylesheet" />
+    {{- /* TCPlayer v5.0.0 起强制校验 License，且 v5.3.x 只在 tcsdk.com 提供；旧默认 CDN 自 2027-03-01 起不再提供 < v5.0.0 资源 */ -}}
+    {{- $tcVersion := "5.3.4" -}}
+    {{- $tcBase := printf "https://tcsdk.com/player/tcplayer/release/v%s" $tcVersion -}}
+    {{- if not $tencentLicenseUrl -}}
+      {{- warnf "heroStyleFmt=tencent 需要 License：请在 params.toml 配置 heroStyleTencentLicenseUrl（播放器 Web 端基础版 License 可在腾讯云控制台免费申请）" -}}
+    {{- end -}}
+    <link href="{{ $tcBase }}/tcplayer.min.css" rel="stylesheet" />
     <div id="ds-tencent-player-wrap" class="absolute inset-0 w-full h-full ds-tencent-container">
       <video id="ds-tencent-player" class="w-full h-full" preload="auto" playsinline webkit-playsinline x5-playsinline></video>
     </div>
-    <script src="https://web.sdk.qcloud.com/player/tcplayer/release/v5.1.0/libs/hls.min.0.13.2m.js"></script>
-    <script src="https://web.sdk.qcloud.com/player/tcplayer/release/v5.1.0/tcplayer.v5.1.0.min.js"></script>
+    <script src="{{ $tcBase }}/libs/hls.min.1.1.8.js"></script>
+    <script src="{{ $tcBase }}/tcplayer.v{{ $tcVersion }}.min.js"></script>
     <script>
       (function() {
         var player = null;

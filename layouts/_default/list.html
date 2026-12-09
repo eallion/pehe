@@ -46,37 +46,10 @@
 														{{ .Title }}
 													</a>
 
-													{{ $summary := .Summary | default .Description | default .Params.subtitle }}
-													{{ if $summary }}
-														<button type="button"
-															class="invisible group-hover:visible toggle-summary inline-flex items-center justify-center w-5 h-5 text-zinc-400 hover:text-blue-500 transition-colors cursor-pointer"
-															aria-label="Toggle summary">
-															<svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" viewBox="0 0 24 24">
-																<path fill="currentColor"
-																	d="M5 7.75a.75.75 0 0 0-.53 1.28l7 7a.75.75 0 0 0 1.06 0l7-7A.75.75 0 0 0 19 7.75z" />
-															</svg>
-														</button>
-													{{ else }}
-														<span
-															class="invisible group-hover:visible inline-flex items-center justify-center w-5 h-5 text-zinc-200 dark:text-zinc-800 cursor-not-allowed select-none">
-															<svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" viewBox="0 0 24 24">
-																<path fill="currentColor"
-																	d="M5 7.75a.75.75 0 0 0-.53 1.28l7 7a.75.75 0 0 0 1.06 0l7-7A.75.75 0 0 0 19 7.75z" />
-															</svg>
-														</span>
-													{{ end }}
-
 													<span class="inline-block whitespace-nowrap text-xs md:text-sm text-zinc-500 dark:text-zinc-400 ml-auto font-mono">
 														{{ .Date.Format "Jan 2, 2006" }}
 													</span>
 												</h4>
-
-												{{ if $summary }}
-													<div
-														class="summary-content hidden mt-4 mb-4 ml-8 text-sm text-zinc-600 dark:text-zinc-400 pl-4 pt-2 pb-2 border-l-2 border-zinc-100 dark:border-border-dimmed-primary leading-relaxed">
-														{{ $summary | plainify | truncate 300 }}
-													</div>
-												{{ end }}
 											</div>
 										{{ end }}
 									</div>
@@ -160,17 +133,7 @@
 
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
-		// Summary Toggle
-		document.querySelectorAll('.toggle-summary').forEach(btn => {
-			btn.addEventListener('click', (e) => {
-				e.preventDefault();
-				const wrapper = btn.closest('.group');
-				const summary = wrapper.querySelector('.summary-content');
-				if (summary) {
-					summary.classList.toggle('hidden');
-				}
-			});
-		});
+		const mobileList = document.getElementById('toc-mobile-list');
 
 		// Dynamic TOC Generation
 		const tocContainer = document.getElementById('archive-toc');
@@ -234,7 +197,6 @@
 			tocContainer.appendChild(nav);
 
 			// Clone into mobile dialog
-			const mobileList = document.getElementById('toc-mobile-list');
 			if (mobileList) {
 				mobileList.appendChild(nav.cloneNode(true));
 			}
@@ -247,7 +209,7 @@
 
 		if (trigger && dialog) {
 			trigger.addEventListener('click', () => dialog.showModal());
-			closeBtn.addEventListener('click', () => dialog.close());
+			if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
 			dialog.addEventListener('click', (e) => {
 				if (e.target === dialog) dialog.close();
 			});

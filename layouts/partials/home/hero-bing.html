@@ -1,8 +1,14 @@
 <!-- Bing Daily Wallpaper Background (0% GPU WebGL Canvas Overhead) -->
-{{- $imageUrl := site.Params.heroStyleUrl | default site.Params.heroStyleURL | default site.Params.hero_style_url | default site.Params.imageUrl | default site.Params.imageURL | default "https://api.eallion.com/bing?type=image" -}}
+{{- $bingApi := "https://api.eallion.com/bing?type=image" -}}
+{{- $imageUrl := site.Params.heroStyleUrl | default site.Params.heroStyleURL | default site.Params.hero_style_url | default site.Params.imageUrl | default site.Params.imageURL | default $bingApi -}}
 {{- $heroStyleFmt := lower (site.Params.heroStyleFmt | default site.Params.hero_style_fmt | default "bing") -}}
+{{- /* 仅对内置 Bing API 提供 srcset：该接口用 dpi 参数控制分辨率（720=1280x720 约 160KB，1080=1920x1080 约 336KB） */ -}}
+{{- $srcset := "" -}}
+{{- if eq $imageUrl $bingApi -}}
+  {{- $srcset = printf "%s&dpi=720 1280w, %s&dpi=1080 1920w" $bingApi $bingApi -}}
+{{- end -}}
 <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-  <img id="ds-bing-bg-img" src="{{ $imageUrl }}" alt="Bing Daily Wallpaper" class="absolute inset-0 w-full h-full object-cover object-center" fetchpriority="high" decoding="async" />
+  <img id="ds-bing-bg-img" src="{{ $imageUrl }}" {{ with $srcset }}srcset="{{ . }}" sizes="100vw"{{ end }} alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-center" fetchpriority="high" decoding="async" />
   <!-- Contrast & Readability Overlay -->
   <div class="absolute inset-0 bg-black/40 backdrop-brightness-[0.85]"></div>
   <div class="absolute inset-0 bg-radial-[circle_at_center,transparent_0%,rgba(0,0,0,0.6)_100%]"></div>
