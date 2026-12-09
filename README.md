@@ -11,7 +11,7 @@
 - Bugs fixed.
 - Features refined.
 - Dark mode support.
-- Pagefind for search.
+- Hugo built-in search.
 - etc...
 
 Pehe is an open-source Hugo theme forked from [Pehtheme Hugo](https://github.com/fauzanmy/pehtheme-hugo).
@@ -46,14 +46,14 @@ To assess the performance of your website using Pehtheme Hugo, utilize the PageS
 - Sidebar with a table of contents for the current post
 - [or] (if no Toc) Sidebar with one recent post
 - Sidebar Profile
-- Pagefind for search
+- Hugo built-in search
 - Semantic HTML
 
 ## Installation
 
 To get started with Pehe, follow these steps:
 
-1. Install Hugo and create a new site. For detailed instructions, refer to [Hugo's Quick Start Guide](https://gohugo.io/getting-started/quick-start/).
+1. Install Hugo and create a new site. Pehe requires Hugo v0.172.0 or newer because search uses Hugo's built-in client-side search index. For detailed instructions, refer to [Hugo's Quick Start Guide](https://gohugo.io/getting-started/quick-start/).
 
 2. Add Pehe to your project:
 
@@ -115,6 +115,12 @@ theme = 'pehe'
 
 [pagination]
   pagerSize = 10
+
+[search]
+  enable = true
+  # Only index regular pages; remove this block to also index home/section pages.
+  [[search.includes]]
+    kind = 'page'
 
 [markup]
   [markup.goldmark]
@@ -200,7 +206,6 @@ theme = 'pehe'
     pnpm dev
     # pnpm dev:css
     # pnpm dev:hugo
-    # pnpm dev:pagefind
     ```
 
 8. To build the website, execute the command:
@@ -210,7 +215,6 @@ theme = 'pehe'
     # pnpm build:chroma
     # pnpm build:css
     # pnpm build:hugo
-    # pnpm build:pagefind
     ```
 
 9. Icons save in `assets/icons`

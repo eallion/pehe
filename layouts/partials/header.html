@@ -43,7 +43,7 @@
     {{- if or (eq site.Params.headerSearchIcon false) (eq site.Params.header_search_icon false) (eq site.Params.searchIcon false) (eq site.Params.search_icon false) -}}
       {{- $showSearchIcon = false -}}
     {{- end -}}
-    {{- if $showSearchIcon -}}
+    {{- if and $showSearchIcon site.SearchClient -}}
     <button type="button" class="ds-nav-btn w-9 h-9" data-target="search-bar" aria-label="search">
       <svg width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
         <path id="path1" class="transition-all ease-linear"

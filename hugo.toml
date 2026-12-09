@@ -17,7 +17,10 @@ name = 'Tags'
 pageRef = '/tags'
 weight = 30
 
+[search]
+  enable = true
+
 [module]
   [module.hugoVersion]
     extended = false
-    min = "0.116.0"
+    min = "0.172.0"

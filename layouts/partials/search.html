@@ -1,4 +1,12 @@
+{{- with site.SearchClient -}}
+{{- $client := . -}}
+{{- if not hugo.IsDevelopment -}}
+  {{- $client = $client | minify | fingerprint -}}
+{{- end -}}
+{{- $datesURL := partialCached "search-dates.html" . site.Language.Lang -}}
 <div id="search-modal"
+	data-search-client="{{ $client.RelPermalink }}"
+	data-search-dates="{{ $datesURL }}"
 	class="hidden fixed inset-0 z-50 flex items-start justify-center mt-24 p-4 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ease-out pointer-events-auto"
 	aria-modal="true" role="dialog">
 
@@ -93,20 +101,99 @@
   (function () {
 	'use strict';
 
-	const searchToggleBtn = document.querySelector('[data-target="search-bar"]');
 	const modal = document.getElementById('search-modal');
+	if (!modal) return;
+
 	const modalContent = document.getElementById('modal-content');
 	const closeBtn = document.getElementById('close-button');
 	const searchInput = document.getElementById('search-input');
 	const searchIcon = document.getElementById('path1');
 	const closeIcon = document.getElementById('path2');
+	const clientURL = modal.dataset.searchClient;
+	const datesURL = modal.dataset.searchDates;
 
-	let pagefindInstance = null;
-	let pagefindPromise = null;
-	let rawSearchResults = [];
-	let currentPage = 1;
 	const RESULTS_PER_PAGE = 20;
+
+	let searchClient = null;
+	let searchClientPromise = null;
+	let dateMap = new Map();
+	let datesPromise = null;
+	let currentQuery = '';
+	let currentPage = 1;
+	let totalResults = 0;
+	let requestId = 0;
 	let searchDebounceTimer = null;
+
+	// 转义 HTML，搜索结果里的标题和摘要都按纯文本处理
+	function escapeHTML(value) {
+	  return String(value ?? '')
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+	}
+
+	// 转义正则元字符
+	function escapeRegex(value) {
+	  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	}
+
+	// 高亮查询词（中文单字也高亮）
+	function highlight(text, query) {
+	  const safe = escapeHTML(text);
+	  const terms = (query || '')
+		.replace(/"/g, ' ')
+		.trim()
+		.split(/\s+/)
+		.filter((term) => term.length >= 2 || /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(term))
+		.sort((a, b) => b.length - a.length);
+
+	  if (!terms.length || !safe) return safe;
+
+	  const pattern = new RegExp(`(${terms.map(escapeRegex).join('|')})`, 'gi');
+	  return safe.replace(pattern, '<mark class="search-highlight">$1</mark>');
+	}
+
+	// 单例加载 Hugo 内置搜索客户端
+	function loadSearchClient() {
+	  if (searchClient) return Promise.resolve(searchClient);
+	  if (searchClientPromise) return searchClientPromise;
+	  if (!clientURL) return Promise.reject(new Error('search client is not configured'));
+
+	  searchClientPromise = import(clientURL)
+		.then(async ({ createSearch }) => {
+		  searchClient = createSearch();
+		  await searchClient.init();
+		  return searchClient;
+		})
+		.catch((err) => {
+		  searchClientPromise = null;
+		  throw err;
+		});
+
+	  return searchClientPromise;
+	}
+
+	// 加载日期映射；失败时静默降级为面包屑
+	function loadDates() {
+	  if (datesPromise) return datesPromise;
+	  if (!datesURL) return Promise.resolve(dateMap);
+
+	  datesPromise = fetch(datesURL)
+		.then((response) => (response.ok ? response.json() : []))
+		.then((items) => {
+		  for (const item of items) {
+			if (item && item.url && item.date) {
+			  dateMap.set(item.url, item.date);
+			}
+		  }
+		  return dateMap;
+		})
+		.catch(() => dateMap);
+
+	  return datesPromise;
+	}
 
 	// 切换搜索按钮图标
 	function toggleSearchIcon(open) {
@@ -121,27 +208,6 @@
 	  }
 	}
 
-	// 单例高效加载 Pagefind
-	function loadPagefind() {
-	  if (pagefindInstance) return Promise.resolve(pagefindInstance);
-	  if (pagefindPromise) return pagefindPromise;
-
-	  pagefindPromise = import('/pagefind/pagefind.js')
-		.then(async (module) => {
-		  pagefindInstance = window.pagefind || module;
-		  if (pagefindInstance.init) {
-			await pagefindInstance.init();
-		  }
-		  return pagefindInstance;
-		})
-		.catch((err) => {
-		  pagefindPromise = null;
-		  throw err;
-		});
-
-	  return pagefindPromise;
-	}
-
 	// 打开 Modal
 	function openModal() {
 	  modal.classList.remove('hidden', 'opacity-0');
@@ -154,12 +220,14 @@
 	  }, 50);
 
 	  toggleSearchIcon(true);
-	  // 打开弹窗时提前触发预加载
-	  loadPagefind().catch(() => {});
+	  // 打开弹窗时提前预加载客户端和日期映射
+	  loadSearchClient().catch(() => {});
+	  loadDates();
 	}
 
 	// 关闭 Modal
 	function closeModal() {
+	  requestId++;
 	  modal.classList.remove('opacity-100');
 	  modal.classList.add('opacity-0');
 	  modalContent.classList.remove('opacity-100', 'scale-100');
@@ -190,156 +258,155 @@
 	  if (loading) loading.classList.add('hidden');
 	  if (initialPrompt) initialPrompt.classList.remove('hidden');
 
-	  rawSearchResults = [];
+	  currentQuery = '';
 	  currentPage = 1;
+	  totalResults = 0;
 	}
 
-	// 执行搜索逻辑
-	function handleSearchInput(query) {
-	  clearTimeout(searchDebounceTimer);
-	  const trimmedQuery = query.trim();
-
-	  if (!trimmedQuery) {
-		clearResults();
-		return;
-	  }
-
-	  searchDebounceTimer = setTimeout(async () => {
-		const loading = document.getElementById('search-loading');
-		const initialPrompt = document.getElementById('search-initial-prompt');
-		const noResults = document.getElementById('search-no-results');
-		const stats = document.getElementById('search-stats');
-		const resultsList = document.getElementById('search-results-list');
-
-		if (initialPrompt) initialPrompt.classList.add('hidden');
-		if (noResults) noResults.classList.add('hidden');
-		if (loading) loading.classList.remove('hidden');
-
-		try {
-		  // 确保等待 Pagefind 加载完成，即使第一次输入也不会丢弃请求
-		  const pf = await loadPagefind();
-
-		  // 检查输入框当前的值是否发生了改变
-		  if (searchInput.value.trim() !== trimmedQuery) return;
-
-		  const startTime = performance.now();
-		  const searchRes = await pf.search(trimmedQuery);
-		  const duration = Math.round(performance.now() - startTime);
-
-		  if (loading) loading.classList.add('hidden');
-
-		  if (!searchRes || !searchRes.results || searchRes.results.length === 0) {
-			if (noResults) noResults.classList.remove('hidden');
-			if (stats) stats.classList.add('hidden');
-			if (resultsList) resultsList.innerHTML = '';
-			return;
-		  }
-
-		  rawSearchResults = searchRes.results;
-		  currentPage = 1;
-
-		  if (stats) {
-			stats.textContent = `找到 ${rawSearchResults.length} 个结果 (${duration}ms)，每页 ${RESULTS_PER_PAGE} 个结果。`;
-			stats.classList.remove('hidden');
-		  }
-
-		  await renderCurrentPage();
-
-		} catch (err) {
-		  if (loading) loading.classList.add('hidden');
-		  if (resultsList) {
-			resultsList.innerHTML = '<div class="p-6 text-red-500 text-sm">搜索出错，请重试</div>';
-		  }
-		}
-	  }, 250);
-	}
-
-	// 渲染当前页搜索结果（对数据进行切片按需加载，性能最优）
-	async function renderCurrentPage() {
+	// 执行搜索
+	async function performSearch(query, page) {
+	  const id = ++requestId;
+	  const loading = document.getElementById('search-loading');
+	  const initialPrompt = document.getElementById('search-initial-prompt');
+	  const noResults = document.getElementById('search-no-results');
+	  const stats = document.getElementById('search-stats');
 	  const resultsList = document.getElementById('search-results-list');
 	  const pagination = document.getElementById('search-pagination');
-	  const paginationContainer = pagination ? pagination.querySelector('.flex') : null;
 
+	  if (initialPrompt) initialPrompt.classList.add('hidden');
+	  if (noResults) noResults.classList.add('hidden');
+	  if (pagination) pagination.classList.add('hidden');
+	  if (stats) stats.classList.add('hidden');
+	  if (resultsList) resultsList.innerHTML = '';
+	  if (loading) loading.classList.remove('hidden');
+
+	  try {
+		const [client] = await Promise.all([loadSearchClient(), loadDates()]);
+		if (id !== requestId) return;
+
+		const startTime = performance.now();
+		const response = await client.search(query, {
+		  limit: RESULTS_PER_PAGE,
+		  offset: (page - 1) * RESULTS_PER_PAGE,
+		});
+		const duration = Math.round(performance.now() - startTime);
+
+		if (id !== requestId) return;
+		if (loading) loading.classList.add('hidden');
+
+		currentQuery = query;
+		currentPage = page;
+		totalResults = response.total || 0;
+
+		if (!totalResults) {
+		  if (noResults) noResults.classList.remove('hidden');
+		  return;
+		}
+
+		if (stats) {
+		  stats.textContent = `找到 ${totalResults} 个结果 (${duration}ms)，每页 ${RESULTS_PER_PAGE} 个结果。`;
+		  stats.classList.remove('hidden');
+		}
+
+		renderResults(response.results || [], query);
+		renderPagination();
+	  } catch (err) {
+		if (id !== requestId) return;
+		if (loading) loading.classList.add('hidden');
+		if (resultsList) {
+		  resultsList.innerHTML = '<div class="p-6 text-red-500 text-sm">搜索出错，请重试</div>';
+		}
+	  }
+	}
+
+	// 渲染当前页搜索结果
+	function renderResults(results, query) {
+	  const resultsList = document.getElementById('search-results-list');
 	  if (!resultsList) return;
 
-	  const startIndex = (currentPage - 1) * RESULTS_PER_PAGE;
-	  const endIndex = Math.min(startIndex + RESULTS_PER_PAGE, rawSearchResults.length);
-	  const currentResultsHandle = rawSearchResults.slice(startIndex, endIndex);
-
-	  // 只异步解析当前页的 20 条结果数据
-	  const dataItems = await Promise.all(currentResultsHandle.map(h => h.data()));
-
 	  resultsList.innerHTML = '';
-	  for (const data of dataItems) {
-		const itemNode = renderResultItem(data);
+	  for (const data of results) {
+		const itemNode = renderResultItem(data, query);
 		if (itemNode) {
 		  resultsList.appendChild(itemNode);
 		}
 	  }
+	}
 
-	  // 分页生成
-	  if (rawSearchResults.length > RESULTS_PER_PAGE) {
-		pagination.classList.remove('hidden');
-		const totalPages = Math.ceil(rawSearchResults.length / RESULTS_PER_PAGE);
-		paginationContainer.innerHTML = '';
+	// 渲染分页导航
+	function renderPagination() {
+	  const pagination = document.getElementById('search-pagination');
+	  const paginationContainer = pagination ? pagination.querySelector('.flex') : null;
+	  if (!pagination || !paginationContainer) return;
 
-		// 上一页按钮
-		const prevBtn = document.createElement('button');
-		prevBtn.className = `inline-flex items-center justify-center w-10 h-10 rounded-full border ${currentPage > 1 ? 'border-zinc-300 dark:border-bg-dimmed-primary hover:bg-zinc-100 dark:hover:bg-bg-dimmed-secondary cursor-pointer' : 'border-zinc-200 dark:border-bg-dimmed-primary text-zinc-400 dark:text-text-dimmed-primary cursor-not-allowed'}`;
-		prevBtn.disabled = currentPage === 1;
-		prevBtn.setAttribute('aria-label', 'Previous page');
-		prevBtn.onclick = () => goToPage(currentPage - 1);
-		prevBtn.innerHTML = `
-		  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-		  </svg>
-		`;
-		paginationContainer.appendChild(prevBtn);
-
-		// 页码显示
-		const pageSpan = document.createElement('span');
-		pageSpan.className = 'px-4 py-2 text-sm text-zinc-600 dark:text-text-dimmed-primary';
-		pageSpan.textContent = `${currentPage} / ${totalPages}`;
-		paginationContainer.appendChild(pageSpan);
-
-		// 下一页按钮
-		const nextBtn = document.createElement('button');
-		nextBtn.className = `inline-flex items-center justify-center w-10 h-10 rounded-full border ${currentPage < totalPages ? 'border-zinc-300 dark:border-bg-dimmed-primary hover:bg-zinc-100 dark:hover:bg-bg-dimmed-secondary cursor-pointer' : 'border-zinc-200 dark:border-bg-dimmed-primary text-zinc-400 dark:text-text-dimmed-primary cursor-not-allowed'}`;
-		nextBtn.disabled = currentPage === totalPages;
-		nextBtn.setAttribute('aria-label', 'Next page');
-		nextBtn.onclick = () => goToPage(currentPage + 1);
-		nextBtn.innerHTML = `
-		  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-		  </svg>
-		`;
-		paginationContainer.appendChild(nextBtn);
-	  } else {
-		if (pagination) pagination.classList.add('hidden');
+	  const totalPages = Math.ceil(totalResults / RESULTS_PER_PAGE);
+	  if (totalPages <= 1) {
+		pagination.classList.add('hidden');
+		return;
 	  }
+
+	  pagination.classList.remove('hidden');
+	  paginationContainer.innerHTML = '';
+
+	  // 上一页按钮
+	  const prevBtn = document.createElement('button');
+	  prevBtn.className = `inline-flex items-center justify-center w-10 h-10 rounded-full border ${currentPage > 1 ? 'border-zinc-300 dark:border-bg-dimmed-primary hover:bg-zinc-100 dark:hover:bg-bg-dimmed-secondary cursor-pointer' : 'border-zinc-200 dark:border-bg-dimmed-primary text-zinc-400 dark:text-text-dimmed-primary cursor-not-allowed'}`;
+	  prevBtn.disabled = currentPage === 1;
+	  prevBtn.setAttribute('aria-label', 'Previous page');
+	  prevBtn.onclick = () => goToPage(currentPage - 1);
+	  prevBtn.innerHTML = `
+		<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+		  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+		</svg>
+	  `;
+	  paginationContainer.appendChild(prevBtn);
+
+	  // 页码显示
+	  const pageSpan = document.createElement('span');
+	  pageSpan.className = 'px-4 py-2 text-sm text-zinc-600 dark:text-text-dimmed-primary';
+	  pageSpan.textContent = `${currentPage} / ${totalPages}`;
+	  paginationContainer.appendChild(pageSpan);
+
+	  // 下一页按钮
+	  const nextBtn = document.createElement('button');
+	  nextBtn.className = `inline-flex items-center justify-center w-10 h-10 rounded-full border ${currentPage < totalPages ? 'border-zinc-300 dark:border-bg-dimmed-primary hover:bg-zinc-100 dark:hover:bg-bg-dimmed-secondary cursor-pointer' : 'border-zinc-200 dark:border-bg-dimmed-primary text-zinc-400 dark:text-text-dimmed-primary cursor-not-allowed'}`;
+	  nextBtn.disabled = currentPage === totalPages;
+	  nextBtn.setAttribute('aria-label', 'Next page');
+	  nextBtn.onclick = () => goToPage(currentPage + 1);
+	  nextBtn.innerHTML = `
+		<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+		  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+		</svg>
+	  `;
+	  paginationContainer.appendChild(nextBtn);
 	}
 
 	function goToPage(page) {
-	  currentPage = page;
-	  renderCurrentPage();
+	  const totalPages = Math.ceil(totalResults / RESULTS_PER_PAGE);
+	  if (page < 1 || page > totalPages || page === currentPage) return;
+
 	  const resultsContainer = document.getElementById('search-results-container');
 	  if (resultsContainer) {
 		resultsContainer.scrollTop = 0;
 	  }
+
+	  performSearch(currentQuery, page);
 	}
 
 	// 渲染单个结果项
-	function renderResultItem(data) {
+	function renderResultItem(data, query) {
 	  try {
-		let formattedDate = '未知日期';
-		const dateVal = data.meta ? (data.meta.date || (data.meta.sort ? data.meta.sort.date : null)) : null;
+		const title = data.title || data.url || '未命名页面';
+		const snippet = data.snippet || '点击查看详情...';
 
-		if (dateVal) {
-		  const d = new Date(typeof dateVal === 'number' ? (dateVal > 10000000000 ? dateVal : dateVal * 1000) : dateVal);
-		  if (!isNaN(d.getTime())) {
-			formattedDate = d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
-		  }
+		// 日期从 sidecar 映射读取；缺失时降级为父级面包屑
+		let metaText = dateMap.get(data.pageUrl) || '';
+		if (!metaText && Array.isArray(data.hierarchy) && data.hierarchy.length > 1) {
+		  metaText = data.hierarchy.slice(0, -1).join(' › ');
 		}
+		const metaLine = metaText
+		  ? `<p class="text-sm text-blue-600 mb-2">${escapeHTML(metaText.replace(/-/g, '/'))}</p>`
+		  : '';
 
 		const resultItem = document.createElement('a');
 		resultItem.href = data.url;
@@ -350,14 +417,12 @@
 		resultItem.innerHTML = `
 		  <div class="mb-2">
 			<h3 class="text-base font-medium text-gray-900 dark:text-text-dimmed-primary mb-1">
-			  ${data.meta.title || data.url}
+			  ${highlight(title, query)}
 			</h3>
-			<p class="text-sm text-blue-600 mb-2">
-			  ${formattedDate}
-			</p>
+			${metaLine}
 		  </div>
 		  <p class="text-sm text-gray-600 dark:text-text-dimmed-secondary line-clamp-2">
-			${data.excerpt || '点击查看详情...'}
+			${highlight(snippet, query)}
 		  </p>
 		`;
 
@@ -365,6 +430,22 @@
 	  } catch (error) {
 		return null;
 	  }
+	}
+
+	// 输入防抖
+	function handleSearchInput(query) {
+	  clearTimeout(searchDebounceTimer);
+	  requestId++;
+
+	  const trimmedQuery = query.trim();
+	  if (!trimmedQuery) {
+		clearResults();
+		return;
+	  }
+
+	  searchDebounceTimer = setTimeout(() => {
+		performSearch(trimmedQuery, 1);
+	  }, 250);
 	}
 
 	// 支持任意搜索触发器（导航栏搜索图标、菜单文本链接、以及 URL Hash）
@@ -388,10 +469,11 @@
 	  }
 	});
 
-	// 鼠标悬停任意搜索触发器时提前预加载 pagefind
+	// 鼠标悬停任意搜索触发器时提前预加载
 	document.addEventListener('mouseover', (e) => {
 	  if (e.target.closest(SEARCH_TRIGGER_SELECTOR)) {
-		loadPagefind().catch(() => {});
+		loadSearchClient().catch(() => {});
+		loadDates();
 	  }
 	}, { passive: true });
 
@@ -435,14 +517,12 @@
 	});
 
 	// 点击背景关闭 Modal
-	if (modal) {
-	  modal.addEventListener('click', (e) => {
-		if (e.target === modal) {
-		  e.preventDefault();
-		  closeModal();
-		}
-	  });
-	}
+	modal.addEventListener('click', (e) => {
+	  if (e.target === modal) {
+		e.preventDefault();
+		closeModal();
+	  }
+	});
 
 	if (modalContent) {
 	  modalContent.addEventListener('click', (e) => {
@@ -451,3 +531,4 @@
 	}
   })();
 </script>
+{{- end -}}

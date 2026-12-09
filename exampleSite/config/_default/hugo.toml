@@ -26,3 +26,8 @@ ignoreFiles = [
 
 [pagination]
   pagerSize = 7 # <- Set the desired number of posts per page
+
+[search]
+  enable = true
+  [[search.includes]]
+    kind = 'page'

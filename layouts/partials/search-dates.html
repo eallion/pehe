@@ -1,0 +1,15 @@
+{{- /*
+  Build a small URL -> date map for search results.
+
+  Hugo's built-in search index does not expose page dates in its result
+  records, so this sidecar keeps the date line in the existing search UI.
+*/ -}}
+{{- $dates := slice -}}
+{{- range site.RegularPages -}}
+  {{- $page := . -}}
+  {{- with .Date -}}
+    {{- $dates = $dates | append (dict "url" $page.RelPermalink "date" (.Format "2006-01-02")) -}}
+  {{- end -}}
+{{- end -}}
+{{- $resource := resources.FromString "search/dates.json" ($dates | jsonify) | fingerprint -}}
+{{- return $resource.RelPermalink -}}
