@@ -42,7 +42,7 @@
 		},
 		"image": {
 		"@type": "ImageObject",
-		"url": "{{ if site.Params.ogImageURL }}{{ printf "%s%s" site.Params.ogImageURL .Title }}{{ else }}{{ .Params.image | default site.Params.defaultFeature }}{{ end }}"
+		"url": "{{ partial "head/og-image.html" . }}"
 		},
 		"wordCount": "{{ .WordCount }}",
 		"inLanguage": "{{ .Site.Language.Locale }}",

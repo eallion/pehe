@@ -169,13 +169,13 @@
 
         {{- /* 覆盖层：在图片上居中显示标题与作者 id */}}
         <div
-          class="absolute inset-0 z-20 bg-black/40 group-hover:bg-black/50 transition-colors duration-500 pointer-events-none">
+          class="absolute inset-0 z-20 bg-black/40 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0)_70%)] group-hover:bg-black/50 transition-colors duration-500 pointer-events-none">
         </div>
         <div
           class="absolute inset-0 z-30 flex flex-col items-center justify-center text-center p-6 pointer-events-none not-prose">
-          <p class="w-full text-white font-bold text-shadow-lg/30 leading-tight">{{- partial "title.html" . -}}</p>
+          <div class="w-full text-white font-bold leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.6),0_2px_12px_rgba(0,0,0,0.5)]">{{- partial "title.html" . -}}</div>
           {{- if ne $authorID "" }}
-          <div class="mt-4 text-white/90 text-sm md:text-base font-medium text-shadow-lg/30">
+          <div class="mt-4 text-white/90 text-sm md:text-base font-medium [text-shadow:0_1px_2px_rgba(0,0,0,0.6),0_2px_12px_rgba(0,0,0,0.5)]">
             @{{ $authorID }}
           </div>
           {{- end }}

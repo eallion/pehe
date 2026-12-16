@@ -2067,6 +2067,9 @@
     --tw-gradient-position: circle at center,transparent 0%,rgba(0,0,0,0.6) 100%;
     background-image: radial-gradient(var(--tw-gradient-stops,circle at center,transparent 0%,rgba(0,0,0,0.6) 100%));
   }
+  .bg-\[radial-gradient\(ellipse_at_center\,rgba\(0\,0\,0\,0\.35\)_0\%\,rgba\(0\,0\,0\,0\)_70\%\)\] {
+    background-image: radial-gradient(ellipse at center,rgba(0,0,0,0.35) 0%,rgba(0,0,0,0) 70%);
+  }
   .bg-none {
     background-image: none;
   }
@@ -2782,6 +2785,9 @@
   }
   .\[-ms-overflow-style\:\'none\'\] {
     -ms-overflow-style: 'none';
+  }
+  .\[text-shadow\:0_1px_2px_rgba\(0\,0\,0\,0\.6\)\,0_2px_12px_rgba\(0\,0\,0\,0\.5\)\] {
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6),0 2px 12px rgba(0,0,0,0.5);
   }
   @media (hover: hover) {
     :is(:where(.group):hover .group-hover\:block) {
