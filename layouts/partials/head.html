@@ -118,21 +118,29 @@
 {{- /* template "_internal/google_analytics.html" . */ -}}
 
 {{/* Site Verification */}}
-{{ with .Site.Params.verification.google }}
-	<meta name="google-site-verification" content="{{ . }}">
-{{ end }}
-{{ with .Site.Params.verification.bing }}
-	<meta name="msvalidate.01" content="{{ . }}">
-{{ end }}
-{{ with .Site.Params.verification.pinterest }}
-	<meta name="p:domain_verify" content="{{ . }}">
-{{ end }}
-{{ with .Site.Params.verification.yandex }}
-	<meta name="yandex-verification" content="{{ . }}">
-{{ end }}
-{{ with .Site.Params.verification.fediverse }}
-	<meta name="fediverse:creator" content="{{ . }}">
-{{ end }}
+{{- $verification := site.Params.verification | default dict -}}
+{{- $entries := slice
+	(dict "key" "google" "name" "google-site-verification")
+	(dict "key" "bing" "name" "msvalidate.01")
+	(dict "key" "pinterest" "name" "p:domain_verify")
+	(dict "key" "yandex" "name" "yandex-verification")
+	(dict "key" "fediverse" "name" "fediverse:creator")
+	(dict "key" "baidu" "name" "baidu-site-verification")
+	(dict "key" "so" "name" "360-site-verification")
+	(dict "key" "sogou" "name" "sogou-site-verification")
+	(dict "key" "shenma" "name" "shenma-site-verification")
+	(dict "key" "toutiao" "name" "bytedance-verification-code")
+	(dict "key" "naver" "name" "naver-site-verification")
+	(dict "key" "facebook" "name" "facebook-domain-verification")
+	(dict "key" "yahoo" "name" "y_key")
+	(dict "key" "norton" "name" "norton-safeweb-site-verification")
+-}}
+{{- range $entries }}
+	{{- $entry := . }}
+	{{- with index $verification $entry.key }}
+		<meta name="{{ $entry.name }}" content="{{ . }}">
+	{{- end }}
+{{- end }}
 
 {{/* Me */}}
 {{ with .Site.Params.Author.name }}
