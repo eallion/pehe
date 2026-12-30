@@ -19,7 +19,8 @@ html {
  * ===================================================== */
 
 article,
-.prose {
+.prose,
+.ds-article-banner {
   /* 基础字符间距（微调中文阅读呼吸感） */
   letter-spacing: 0.02em;
 
@@ -76,7 +77,8 @@ article [lang^="en"] {
 
 @media (max-width: 768px) {
   article,
-  .prose {
+  .prose,
+  .ds-article-banner {
     /* 移动端屏幕稍窄，微收字间距，保持标点挤压特性不变 */
     letter-spacing: 0.01em;
   }
@@ -94,4 +96,132 @@ article [lang^="en"] {
 /* 列表项取消悬挂标点，防止标点突出超出列表标记 */
 .prose li {
   hanging-punctuation: none;
+}
+
+/* =====================================================
+ * 6. GitHub 风格正文细节
+ * ===================================================== */
+
+.prose {
+  --tw-prose-bullets: #8c959f;
+  --tw-prose-counters: #59636e;
+  --tw-prose-quote-borders: #d0d7de;
+  --tw-prose-hr: #d0d7de;
+}
+
+.dark .prose {
+  --tw-prose-bullets: #8b98a5;
+  --tw-prose-counters: #8b98a5;
+  --tw-prose-quote-borders: #444c56;
+  --tw-prose-hr: #373e47;
+}
+
+.prose blockquote {
+  margin: 1.5em 0;
+  padding: 0 1em;
+  border-inline-start: 0.25em solid var(--tw-prose-quote-borders);
+  color: #59636e;
+  font-style: normal;
+  font-weight: 400;
+  quotes: none;
+}
+
+.dark .prose blockquote {
+  color: #8b98a5;
+}
+
+.prose blockquote p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.prose blockquote p + p {
+  margin-top: 1em;
+}
+
+/* =====================================================
+ * 7. 正文图片与灯箱
+ * ===================================================== */
+
+#content .article-image {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  line-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-gh-border-primary, #d0d7de);
+  border-radius: 8px;
+  background-color: #ffffff;
+  cursor: zoom-in;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+#content > .article-image {
+  display: block;
+  width: fit-content;
+  margin: 1.75em 0;
+}
+
+#content a .article-image {
+  cursor: inherit;
+}
+
+#content .article-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.dark #content .article-image {
+  border-color: var(--color-border-dimmed-primary, #444c56);
+  background-color: var(--color-bg-dimmed-primary, #22272e);
+}
+
+#content .article-image:hover {
+  border-color: #8c959f;
+}
+
+.dark #content .article-image:hover {
+  border-color: #768390;
+}
+
+#content .article-image:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.dark #content .article-image:focus-visible {
+  outline-color: #60a5fa;
+}
+/* =====================================================
+ * 8. 文章封面 OG 卡片覆盖层
+ * ===================================================== */
+
+.article-og-scrim {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.42) 48%, rgba(0, 0, 0, 0.74) 100%),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
+}
+
+.article-og .dynamic-title {
+  font-size: clamp(1.375rem, calc(120cqw / var(--title-weighted-length)), 2.25rem);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  -webkit-line-clamp: 2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 768px) {
+  .article-og .dynamic-title {
+    font-size: clamp(1.5rem, calc(120cqw / var(--title-weighted-length)), 3rem);
+  }
+}
+
+.article-og-meta {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }

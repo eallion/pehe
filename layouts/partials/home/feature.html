@@ -1,6 +1,9 @@
+{{- $heroContent := site.Params.heroContent | default dict -}}
+{{- $featureBadge := $heroContent.featureBadge | default (i18n "feature_latest" | default "LATEST") -}}
+{{- $featureMoreText := $heroContent.featureMoreText | default (i18n "feature_read_more" | default "Read More") -}}
 {{- range where site.RegularPages "Type" "in" site.Params.mainSections | first 1 -}}
 
-	<section class="ds-hero-feature-card block md:flex relative group p-6 lg:p-10 space-y-6 md:space-x-6 my-14 bg-zinc-100 dark:bg-bg-dimmed-secondary rounded-3xl hover:bg-blue-100 dark:hover:bg-bg-dimmed-subtle">
+	<section class="ds-hero-feature-card block md:flex relative group p-6 lg:p-10 space-y-6 md:space-x-6 bg-zinc-100 dark:bg-bg-dimmed-secondary border border-black/5 dark:border-white/8 rounded-3xl max-md:p-4 shadow-lg dark:shadow-black/50 transition duration-400 hover:bg-blue-100 dark:hover:bg-bg-dimmed-subtle hover:border-accent/35 hover:-translate-y-0.5">
 		<figure class="basis-1/2 w-full aspect-video overflow-hidden rounded-2xl relative">
 			{{- $defaultImgUrl := .Site.Params.defaultFeature }}
 			{{- $imgUrl := $defaultImgUrl }}
@@ -41,9 +44,9 @@
 				{{- with $img := resources.Get .Params.image }}
 					{{- $img := $img.Resize "1200x" }}
 					<img loading="lazy" decoding="async"
-						class="object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
+						class="h-full w-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
 						src="{{ $img.RelPermalink }}"
-						alt="{{ $.Name }}" width="{{ $img.Width }}" height="{{ $img.Height }}" style="width: 100%; height: 100%; object-fit: cover;">
+						alt="{{ $.Name }}" width="{{ $img.Width }}" height="{{ $img.Height }}">
 				{{- end }}
 			{{- else }}
 				{{- $format := "avif" -}}
@@ -70,34 +73,34 @@
 						{{- $fallback = .Site.Params.defaultFeature -}}
 					{{- end }}
 					<img loading="lazy" decoding="async"
-						class="object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
+						class="h-full w-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
 						src="{{ $fallback }}"
-						alt="{{ $.Name }}" style="width: 100%; height: 100%; object-fit: cover;">
+						alt="{{ $.Name }}">
 				</picture>
 			{{- end }}
 
 			{{- /* 覆盖层：在图片上居中显示标题与作者 id */}}
-			<div class="absolute inset-0 z-20 bg-black/40 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0)_70%)] group-hover:bg-black/50 transition-colors duration-500 pointer-events-none"></div>
+			<div class="absolute inset-0 z-20 bg-black/40 bg-radial from-black/35 to-transparent group-hover:bg-black/50 transition-colors duration-500 pointer-events-none"></div>
 			<div class="absolute inset-0 z-30 flex flex-col items-center justify-center text-center p-6 pointer-events-none not-prose">
-				<h2 class="w-full text-white font-bold leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.6),0_2px_12px_rgba(0,0,0,0.5)]">{{- partial "title.html" . -}}</h2>
+				<h2 class="w-full text-white font-bold leading-tight text-shadow-lg">{{- partial "title.html" . -}}</h2>
 				{{- if ne $authorID "" }}
-					<div class="mt-4 text-white/90 text-sm md:text-base font-medium [text-shadow:0_1px_2px_rgba(0,0,0,0.6),0_2px_12px_rgba(0,0,0,0.5)]">
+					<div class="mt-4 text-white/90 text-sm md:text-base font-medium text-shadow-md">
 						@{{ $authorID }}
 					</div>
 				{{- end }}
 			</div>
 		</figure>
 
-		<div class="basis-1/2 ds-feature-copy">
-			<div class="ds-feature-meta">
-				<span class="ds-feature-badge">{{ site.Params.heroContent.featureBadge }}</span>
-				<time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}">{{ .Date.Format "Jan 02, 2006" }}</time>
+		<div class="basis-1/2 self-center flex flex-col min-w-0">
+			<div class="flex items-center gap-2.5 mb-3.5">
+				<span class="inline-flex items-center px-2.5 py-1.25 rounded-full border border-accent/30 bg-accent/10 text-xs font-semibold leading-none tracking-wider text-blue-500 dark:border-accent/35 dark:bg-accent/10 dark:text-blue-300">{{ $featureBadge }}</span>
+				<time class="text-sm text-ink-muted dark:text-text-dimmed-secondary" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}">{{ .Date.Format "Jan 02, 2006" }}</time>
 			</div>
-			<h2 class="ds-feature-title">
-				<a class="before:content-[''] before:z-10 before:top-0 before:right-0 before:left-0 before:bottom-0 before:absolute before:pointer-events-auto" href="{{ .RelPermalink }}">{{- partial "title.html" . -}}</a></h2>
-			<p class="ds-feature-summary">{{ .RawSummary }}</p>
-			<span class="ds-feature-more">{{ site.Params.heroContent.featureMoreText }}
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+			<h2 class="m-0 font-bold leading-tight tracking-tight text-ink dark:text-text-dimmed-primary">
+				<a class="insert-link" href="{{ .RelPermalink }}">{{- partial "title.html" . -}}</a></h2>
+			<p class="mt-3.5 mb-0 text-base leading-7 text-ink-muted dark:text-text-dimmed-secondary line-clamp-4 max-md:line-clamp-3">{{ .RawSummary }}</p>
+			<span class="inline-flex items-center gap-1.5 mt-5 text-sm font-medium text-ink dark:text-text-dimmed-primary">{{ $featureMoreText }}
+				<svg class="transition-transform group-hover:translate-x-0.75" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
 			</span>
 		</div>
 

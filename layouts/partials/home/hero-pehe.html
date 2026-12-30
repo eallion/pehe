@@ -1,7 +1,23 @@
-<!-- Pehe Style Clean White Background (0% GPU/Canvas Overhead) -->
-<div class="absolute inset-0 z-0 bg-white dark:bg-bg-dimmed-primary pointer-events-none select-none"></div>
-<div class="ds-hero-backdrop" aria-hidden="true">
-  <div class="ds-hero-grid"></div>
-  <div class="ds-hero-glow ds-hero-glow-a"></div>
-  <div class="ds-hero-glow ds-hero-glow-b"></div>
+<!-- Pehe Style Background (Tailwind only) -->
+{{- $heroBg := site.Params.heroBackground | default "soft-dots" -}}
+{{- if not (in (slice "soft-grid" "aurora" "soft-dots") $heroBg) -}}{{- $heroBg = "soft-dots" -}}{{- end -}}
+<div class="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none" aria-hidden="true">
+  <div class="absolute inset-0 bg-white dark:bg-bg-dimmed-primary"></div>
+  <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+
+    {{- if eq $heroBg "aurora" }}
+    <div class="absolute inset-0 bg-radial from-zinc-900/5 to-transparent dark:from-white/5"></div>
+    <div class="absolute -right-50 -top-70 h-195 w-195 rounded-full bg-radial from-zinc-900/15 via-zinc-900/5 to-transparent opacity-65 blur-3xl transition-opacity duration-400 dark:from-white/15 dark:via-white/5 dark:opacity-70"></div>
+    <div class="absolute -bottom-85 -left-55 h-195 w-195 rounded-full bg-radial from-zinc-900/10 via-zinc-900/5 to-transparent opacity-65 blur-3xl transition-opacity duration-400 dark:from-white/10 dark:via-white/5 dark:opacity-70"></div>
+    {{- else if eq $heroBg "soft-grid" }}
+    <div class="absolute -inset-px bg-linear-to-r from-ink/3 from-0% via-transparent via-2% to-transparent bg-repeat bg-size-(--hero-grid-gap) mask-radial-from-40% mask-radial-to-85% dark:from-white/4"></div>
+    <div class="absolute -inset-px bg-linear-to-b from-ink/3 from-0% via-transparent via-2% to-transparent bg-repeat bg-size-(--hero-grid-gap) mask-radial-from-40% mask-radial-to-85% dark:from-white/4"></div>
+    <div class="absolute -right-40 -top-55 h-170 w-170 rounded-full bg-radial from-zinc-900/10 to-transparent opacity-50 blur-3xl transition-opacity duration-400 dark:from-white/10 dark:opacity-60"></div>
+    <div class="absolute -bottom-70 -left-45 h-170 w-170 rounded-full bg-radial from-zinc-900/8 to-transparent opacity-50 blur-3xl transition-opacity duration-400 dark:from-white/8 dark:opacity-60"></div>
+    {{- else }}
+    <div class="absolute -inset-px bg-radial from-ink/20 to-transparent to-5% bg-repeat bg-size-(--ds-hero-dot-gap) mask-radial-from-40% mask-radial-to-85% dark:from-white/15"></div>
+    <div class="absolute -right-40 -top-55 h-170 w-170 rounded-full bg-radial from-zinc-900/10 to-transparent opacity-50 blur-3xl transition-opacity duration-400 dark:from-white/10 dark:opacity-60"></div>
+    <div class="absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-transparent to-white md:h-52 lg:h-64 dark:to-bg-dimmed-primary"></div>
+    {{- end }}
+  </div>
 </div>

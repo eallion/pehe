@@ -1,0 +1,35 @@
+[hero_primary_cta]
+other = "浏览文章"
+
+[hero_secondary_cta]
+other = "RSS 订阅"
+
+[hero_stats_kicker]
+other = "Blog Overview"
+
+[hero_stats_title]
+other = "站点统计"
+
+[hero_stats_link]
+other = "查看详情"
+
+[hero_stats_about]
+other = "关于"
+
+[hero_stat_articles]
+other = "文章"
+
+[hero_stat_categories]
+other = "分类"
+
+[hero_stat_tags]
+other = "标签"
+
+[hero_stat_words]
+other = "字数"
+
+[feature_latest]
+other = "LATEST"
+
+[feature_read_more]
+other = "阅读全文"

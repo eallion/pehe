@@ -1,15 +1,8 @@
-{{- if or .Site.Params.not_by_ai .Site.Params.nonbot -}}
-	<div class="ds-pledged">
-		{{- if .Site.Params.not_by_ai -}}
-			<a href="https://notbyai.fyi" target="_blank" rel="noopener noreferrer" aria-label="Written by a Human, Not by AI">
-				<div id='notbyai' class='w-fit notbyai written'></div>
-			</a>
-		{{- end -}}
-
-		{{- with .Site.Params.nonbot -}}
-			<a href="{{ . }}" target="_blank" rel="noopener noreferrer" alt="nonbot pledge" aria-label="nonbot pledge">
-				<div id='nonbot' class='nonbot w-fit'></div>
-			</a>
-		{{- end -}}
+{{- if .Site.Params.not_by_ai -}}
+	<div class="ds-pledged flex items-center gap-3.5">
+		<a href="https://notbyai.fyi" target="_blank" rel="noopener noreferrer" aria-label="Written by a Human, Not by AI" class="block">
+			<img id="notbyai" class="block h-10.5 w-auto dark:hidden" src="/assets/images/not-by-ai/written-by-human/svg/written-by-human-not-by-ai-badge-white.svg" alt="Written by a Human, Not by AI" width="131" height="42" loading="lazy" decoding="async">
+			<img class="hidden h-10.5 w-auto dark:block" src="/assets/images/not-by-ai/written-by-human/svg/written-by-human-not-by-ai-badge-black.svg" alt="Written by a Human, Not by AI" width="131" height="42" loading="lazy" decoding="async">
+		</a>
 	</div>
 {{- end -}}

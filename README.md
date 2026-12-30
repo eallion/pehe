@@ -130,6 +130,21 @@ theme = 'pehe'
 +++
 ```
 
+### Hero Content (optional)
+
+Home hero UI labels are translated by Hugo i18n (`i18n/en.toml`, `i18n/zh-cn.toml`). Override only the items your site needs in `config/_default/params.toml`:
+
+```toml
+[heroContent]
+  eyebrowSuffix = "Blog"
+  sloganAuthor = "— Author"
+  primaryCtaUrl = "/posts/"
+  statsLinkUrl = "/stats/"
+  statsFootLinkUrl = "/about/"
+```
+
+All keys are optional. `statsLinkUrl` and `statsFootLinkUrl` are hidden when unset, and the primary CTA defaults to your first `mainSections` entry.
+
 ## Custom Theme
 
 1. Ensure you have NodeJS installed on your desktop.

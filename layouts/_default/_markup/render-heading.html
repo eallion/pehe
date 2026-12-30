@@ -8,13 +8,12 @@
   <h{{ .Level }} id="{{ .Anchor }}">{{ .Text | safeHTML }}</h{{ .Level }}>
 {{- else if and (ge .Level 2) (le .Level 6) -}}
   {{- $icon := index (slice $h2svg $h3svg $h4svg $h5svg $h6svg) (sub .Level 2) -}}
-  {{- $hashOpacity := index (slice "opacity-75" "opacity-60" "opacity-50" "opacity-40" "opacity-40") (sub .Level 2) -}}
   {{- $h2border := "" -}}
   {{- if eq .Level 2 -}}
     {{- $h2border = "border-b border-current/10 pb-1.5" -}}
   {{- end -}}
-  <h{{ .Level }} id="{{ .Anchor }}" class="group flex items-center scroll-mt-20 {{ $h2border }}">
-    <a href="#{{ .Anchor }}" class="{{ $hashOpacity }} hover:opacity-80 transition-opacity duration-150 mr-1 no-underline text-inherit" aria-label="Permalink to this heading">#</a>
+  <h{{ .Level }} id="{{ .Anchor }}" class="group relative flex items-center scroll-mt-20 {{ $h2border }}">
+    <a href="#{{ .Anchor }}" class="absolute -left-3 md:-left-5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-60 focus-visible:opacity-100 transition-opacity duration-150 no-underline text-inherit text-[0.7em] font-normal" aria-label="Permalink to this heading">#</a>
     <span>{{ .Text | safeHTML }}</span>
     <span class="shrink-0 opacity-0 group-hover:opacity-60 hover:opacity-100 transition-opacity duration-150 ease-in-out ml-1" aria-hidden="true">{{ $icon | safeHTML }}</span>
   </h{{ .Level }}>

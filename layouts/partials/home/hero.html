@@ -1,10 +1,34 @@
-{{- /* Hero Parent Template: 统一管理前台布局与组件，动态挂载平级的背景主题 (dsh, pehe, image, video 等) */ -}}
-{{- $heroStyle := site.Params.heroStyle | default site.Params.hero_style | default "dsh" -}}
+{{- /* Hero：仅支持 pehe 与 image 两种风格，样式全部使用 TailwindCSS */ -}}
+{{- $heroStyle := lower (site.Params.heroStyle | default "pehe") -}}
+{{- if not (in (slice "pehe" "image") $heroStyle) -}}
+  {{- $heroStyle = "pehe" -}}
+{{- end -}}
 {{- $heroContent := site.Params.heroContent | default dict -}}
-{{- $heroBg := site.Params.heroBackground | default "soft-grid" -}}
-{{- $heroTagsStyle := site.Params.heroTagsStyle | default "pills" -}}
-{{- $heroTagsPlacement := site.Params.heroTagsPlacement | default "lead-right" -}}
-{{- $heroTagHash := site.Params.heroTagHash | default false -}}
+{{- $heroTagsPlacement := site.Params.heroTagsPlacement | default "under-title" -}}
+{{- $isPehe := eq $heroStyle "pehe" -}}
+{{- $heroBg := site.Params.heroBackground | default "soft-dots" -}}
+{{- $dotGap := site.Params.heroDotSpacing | default 40 -}}
+{{- $mainSections := site.Params.mainSections | default (slice "blog") -}}
+{{- if not (reflect.IsSlice $mainSections) -}}
+  {{- $mainSections = slice $mainSections -}}
+{{- end -}}
+{{- $primaryCtaText := $heroContent.primaryCtaText | default (i18n "hero_primary_cta" | default "Browse Posts") -}}
+{{- $primaryCtaUrl := $heroContent.primaryCtaUrl | default (printf "/%s/" (index $mainSections 0)) -}}
+{{- $secondaryCtaText := $heroContent.secondaryCtaText | default (i18n "hero_secondary_cta" | default "RSS Feed") -}}
+{{- $secondaryCtaUrl := $heroContent.secondaryCtaUrl | default "/index.xml" -}}
+{{- $statsKicker := $heroContent.statsKicker | default (i18n "hero_stats_kicker" | default "Blog Overview") -}}
+{{- $statsTitle := $heroContent.statsTitle | default (i18n "hero_stats_title" | default "Site Statistics") -}}
+{{- $statsLinkText := $heroContent.statsLinkText | default (i18n "hero_stats_link" | default "View Details") -}}
+{{- $statsLinkUrl := $heroContent.statsLinkUrl | default "" -}}
+{{- $statsFootLinkText := $heroContent.statsFootLinkText | default (i18n "hero_stats_about" | default "About") -}}
+{{- $statsFootLinkUrl := $heroContent.statsFootLinkUrl | default "" -}}
+{{- $statArticleLabel := $heroContent.statArticleLabel | default (i18n "hero_stat_articles" | default "Posts") -}}
+{{- $statCategoryLabel := $heroContent.statCategoryLabel | default (i18n "hero_stat_categories" | default "Categories") -}}
+{{- $statTagLabel := $heroContent.statTagLabel | default (i18n "hero_stat_tags" | default "Tags") -}}
+{{- $statWordLabel := $heroContent.statWordLabel | default (i18n "hero_stat_words" | default "Words") -}}
+{{- $descClass := cond $isPehe "text-ink-muted dark:text-text-dimmed-secondary" "text-white/60" -}}
+{{- $eyebrowRule := cond $isPehe "bg-linear-to-r from-ink/35 to-ink/10 dark:from-white/35 dark:to-white/10" "bg-linear-to-r from-white/35 to-white/10" -}}
+
 {{- /* 站点统计数据计算（与 content/stats-partial.html 逻辑一致） */ -}}
 {{- $articleCount := 0 -}}
 {{- range .Site.RegularPages -}}
@@ -30,86 +54,69 @@
 {{- end -}}
 {{- $totalWords := $scratch.Get "total" -}}
 
-<section class="ds-hero-root relative flex flex-col justify-center items-center -mt-20 md:-mt-24{{ if eq $heroStyle "pehe" }} ds-hero-pehe{{ end }}" data-hero-bg="{{ $heroBg }}" style="--ds-hero-dot-gap: {{ site.Params.heroDotSpacing | default 40 }}px;">
-  <!-- Dynamic Peer Background (dsh, pehe, image, video, or any future style) -->
-  {{- $bgPartial := printf "home/hero-%s.html" $heroStyle -}}
-  {{- if templates.Exists (printf "partials/%s" $bgPartial) -}}
-  {{- partial $bgPartial . -}}
-  {{- else -}}
-  {{- partial "home/hero-dsh.html" . -}}
-  {{- end -}}
+<section class="ds-hero-root relative left-1/2 -mt-20 box-border flex min-h-svh w-screen max-w-none -translate-x-1/2 flex-col items-center justify-center overflow-hidden md:-mt-24 {{ if $isPehe }}ds-hero-pehe bg-white text-ink dark:bg-bg-dimmed-primary dark:text-text-dimmed-primary md:h-auto{{ else }}bg-neutral-950 text-white md:h-svh{{ end }}"{{ if $isPehe }} data-hero-bg="{{ $heroBg }}" style="--ds-hero-dot-gap: {{ $dotGap }}px {{ $dotGap }}px;"{{ end }}>
+  {{- partial (printf "home/hero-%s.html" $heroStyle) . -}}
 
-  <!-- Hero Caption / Info Badge (Bing Daily or Custom heroStyleInfo, supports HTML) -->
-  {{- $heroStyleInfo := site.Params.heroStyleInfo | default site.Params.hero_style_info -}}
-  {{- $heroStyleFmt := lower (site.Params.heroStyleFmt | default site.Params.hero_style_fmt | default "") -}}
-  {{- if or (eq $heroStyle "bing") $heroStyleInfo -}}
-    {{- partial "home/hero-bing-caption.html" . -}}
-  {{- end -}}
+  <div class="ds-hero-content relative z-10 mx-auto flex flex-col justify-between {{ if $isPehe }}w-full max-w-7xl gap-14 px-4 pb-12 pt-36 max-md:min-h-svh md:gap-12 md:px-6 md:pb-16 md:pt-0 lg:gap-16 lg:px-8 lg:pb-20{{ else }}w-full max-w-6xl px-6 pb-6 pt-20 sm:pb-8 sm:pt-24 max-md:min-h-svh md:absolute md:left-1/2 md:top-2/5 md:grid md:-translate-x-1/2 md:-translate-y-1/2 md:grid-cols-5 md:items-start md:pb-0 md:pt-0 2xl:max-w-7xl{{ end }}">
 
-  <!-- Content Grid Container (left + right columns as one block) -->
-  <div
-    class="ds-hero-content ds-container flex flex-col justify-between min-h-[100svh] pt-20 sm:pt-24 pb-6 sm:pb-8 md:min-h-0 md:grid md:grid-cols-[60fr_40fr] md:gap-ds-9 md:items-start md:pt-36 md:pb-ds-11 w-full mx-auto">
-
+    <div class="{{ if $isPehe }}ds-hero-top ds-hero-top-golden flex flex-col gap-14 md:grid md:grid-cols-5 md:items-center md:gap-16 lg:gap-20{{ else }}contents{{ end }}">
     <!-- Left Column: Masthead & Actions -->
-    <div class="ds-hero-main flex flex-col order-1 my-auto md:my-0">
-      <div class="ds-hero-masthead ds-hero-enter"
-        style="--enter-y:24px;--enter-blur:10px;animation-duration:0.9s">
-        <div data-hero-preview-label="true" class="ds-hero-eyebrow">
-          <span class="ds-hero-status-dot" aria-hidden="true"></span>
+    <div class="ds-hero-main order-1 my-auto flex min-w-0 flex-col md:col-span-3 md:my-0{{ if $isPehe }} gap-7 lg:gap-11{{ end }}">
+      <div class="ds-hero-masthead ds-hero-enter flex min-w-0 flex-col items-start gap-4 animate-hero-enter lg:gap-5">
+        <div class="ds-hero-eyebrow flex w-full items-center gap-2.5 text-sm font-medium leading-tight tracking-wider max-md:text-sm max-md:tracking-wide {{ if $isPehe }}text-ink-muted dark:text-text-dimmed-secondary{{ else }}text-white/60{{ end }}">
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-900 ring-4 ring-zinc-900/10 dark:bg-zinc-300 dark:ring-white/10" aria-hidden="true"></span>
           <span>{{ site.Title }}{{ with $heroContent.eyebrowSuffix }} {{ . }}{{ end }}</span>
-          <span class="ds-hero-eyebrow-rule" aria-hidden="true"></span>
+          <span class="ml-1 h-px flex-1 {{ $eyebrowRule }}" aria-hidden="true"></span>
         </div>
-        <h1 class="ds-text-hero text-ds-primary ds-hero-logo">
-          <span class="ds-hero-logo-mark"><svg class="max-w-full h-auto w-auto"
+        <h1 class="ds-hero-logo m-0 w-full max-w-150 leading-none max-md:max-w-none">
+          <span class="block w-full">
+            <span class="block w-full">
+              <svg class="block h-auto w-full max-w-150 max-md:max-w-none"
               height="1em" fill="currentColor" viewBox="0 0 196 36">
               <path fill="none" d="M0 0h196v36H0z"></path>
               <path
                 d="M195.036 10.656q-.504.108-1.367.396-.828.288-1.513.612-.455.192-.606.32l.03.076q.612 1.692.612 3.744.0 2.124-.576 3.78-.54 1.62-1.836 2.52-1.26.9-3.456.9-1.194.0-2.137-.296-.155.23-.346.548-.324.504-.324 1.008.0.396.395.648.432.252 1.332.324l3.492.325q2.448.215 3.636 1.475t1.189 3.6q0 1.728-.829 2.916-.792 1.188-2.412 1.764-1.62.612-4.139.612-1.908.0-3.456-.432-1.513-.396-2.413-1.26-.864-.864-.864-2.268.0-1.08.504-1.907a5 5 0 011.296-1.369q.578-.42 1.194-.707-.902-.236-1.41-.77-.684-.72-.683-1.583.0-1.296.719-2.196a18 18 0 011.529-1.573q-1.129-.904-1.708-2.386-.613-1.657-.613-3.78.0-2.413.685-4.033.684-1.656 2.016-2.484 1.367-.864 3.347-.864 2.053.0 3.349 1.044.597.466 1.049 1.08.345-.443 1.146-1.044a10.8 10.8.0 012.16-1.26zm-10.584 17.63a16 16 0 00-.647.658 5 5 0 00-.72.9 2.14 2.14.0 00-.288 1.08q0 .936.792 1.404.828.468 2.916.468 2.051.0 3.023-.504 1.008-.468 1.008-1.512.0-.648-.252-1.08-.252-.396-.863-.648-.613-.252-1.765-.36zM77.378.0q2.953.0 4.68 1.116 1.728 1.116 2.484 3.168.792 2.052.792 4.932v11.088q0 2.844-.792 4.969-.756 2.124-2.483 3.311-1.728 1.152-4.681 1.152-2.952.0-4.716-1.152-1.763-1.152-2.52-3.275-.755-2.16-.756-5.04V9.216q0-2.88.757-4.932.791-2.088 2.52-3.168Q74.425.0 77.377.0m44.063 8.316q2.592.0 3.96 1.62 1.368 1.584 1.584 3.852l-2.735.972a9 9 0 00-.433-1.872q-.288-.828-.827-1.26-.54-.468-1.404-.468-.936.0-1.512.649-.54.612-.54 1.475.0.54.216 1.08.252.504.828 1.008l3.672 3.384q.756.684 1.404 1.476a6.9 6.9.0 011.116 1.8q.432 1.008.432 2.34.0 1.764-.721 2.952a4.6 4.6.0 01-2.015 1.8q-1.296.576-3.025.576-2.555.0-4.103-1.584-1.548-1.62-1.764-4.248l3.203-.971q.288 1.98.973 2.987.684.972 2.016.972 1.044.0 1.584-.576.54-.612.54-1.62.0-.9-.396-1.62t-1.296-1.476l-3.564-3.06a10 10 0 01-1.836-2.088q-.72-1.152-.72-2.988.0-1.656.648-2.772a4.34 4.34.0 011.872-1.728q1.224-.612 2.843-.612m49.698.0q2.303.0 3.599.936 1.332.936 1.872 2.664.576 1.728.577 4.068v6.048q0 2.34-.577 4.069-.54 1.727-1.872 2.663-1.296.936-3.599.936t-3.636-.936q-1.332-.936-1.908-2.663-.54-1.729-.54-4.069v-6.048q0-2.34.54-4.068.576-1.728 1.908-2.664t3.636-.936M11.305 3.276H4.068v9.648h5.869v2.88H4.068v10.692h7.308v2.916H0V.252h11.305zM29.42 29.412h-3.853l-1.332-7.344h-5.94l-1.403 7.344h-3.817L19.27.252h3.923zm7.026-2.916H43.9v2.916H32.38V.252h4.068zm14.309.0h7.452v2.916h-11.52V.252h4.068zm14.453 2.916h-3.996V.252h3.996zM101.133.062q1.449.0 2.449.75 1 .7 1.5 2.1.5 1.35.5 3.3v23.2h-3.649v-22.4q0-2.25-.701-3.15-.65-.95-2.05-.95-1.25.0-2.55.75t-2.45 1.95v23.8h-3.65V.512h3.65v3a12.4 12.4.0 013.15-2.45 7.53 7.53.0 013.801-1m44.196.19q1.98.0 3.42.433 1.476.431 2.448 1.33.972.901 1.441 2.305.468 1.369.467 3.24.0 1.8-.467 3.132-.433 1.296-1.368 2.052-.9.756-2.34.972 1.764.396 2.843 1.368 1.08.936 1.584 2.448.54 1.476.54 3.564.0 1.872-.432 3.42-.431 1.548-1.367 2.629-.9 1.08-2.341 1.69-1.404.577-3.348.577h-7.776V.252zm16.071 29.16h-3.852V.252h3.852zm9.739-18.252q-1.116.0-1.584.684-.468.648-.576 1.692-.073 1.044-.073 2.233v6.515q0 1.152.073 2.232.108 1.044.576 1.692t1.584.648 1.548-.648q.468-.648.54-1.692.108-1.08.108-2.232V15.77q0-1.188-.108-2.233-.072-1.044-.54-1.692-.434-.684-1.548-.684M77.378 3.168q-1.62.0-2.484.648-.828.612-1.116 1.8-.288 1.152-.288 2.772v12.78q0 1.62.288 2.844.288 1.188 1.116 1.872.864.648 2.484.648t2.448-.648q.828-.684 1.116-1.872.288-1.224.289-2.844V8.388q0-1.62-.289-2.772-.288-1.188-1.116-1.8-.828-.648-2.448-.648M142.7 26.496h2.737q2.735.0 3.635-1.26.936-1.296.936-4.14.0-1.836-.504-3.06-.468-1.26-1.548-1.872-1.044-.648-2.844-.648H142.7zm43.659-15.444q-.792.0-1.296.324-.467.288-.755.9-.252.576-.361 1.44a24 24 0 00-.071 1.98q0 .972.071 1.8.109.829.361 1.44.252.612.719.972.504.324 1.296.324.793.0 1.261-.288.468-.324.684-.9.252-.576.324-1.404.107-.864.107-1.944t-.071-1.944q-.072-.864-.324-1.44-.252-.611-.72-.936-.469-.324-1.225-.324m-167.523 8.1h4.86l-2.448-13.14zM142.7 12.42h2.412q1.728.0 2.7-.468.972-.504 1.369-1.584.395-1.08.395-2.807.0-2.016-.612-2.916t-1.907-1.117q-1.296-.252-3.385-.252h-.972zm-28.64-8.676q0 2.808-.792 4.392-.793 1.548-2.773 1.656l-.684-1.44q1.116-.072 1.512-1.043.433-.972.433-2.989h-1.908V.252h4.212z">
               </path>
-            </svg></span>
+            </svg>
+            </span>
+          </span>
         </h1>
-        {{ if eq $heroTagsPlacement "under-title" }}
-        <div class="ds-hero-tags-under">{{ partial "home/hero-tags.html" . }}</div>
-        {{ end }}
+        {{- if eq $heroTagsPlacement "under-title" }}
+        <div class="ds-hero-tags-under w-full">
+          {{ partial "home/hero-tags.html" . }}
+        </div>
+        {{- end }}
       </div>
 
-      <div class="ds-hero-lead{{ if ne $heroTagsPlacement "lead-right" }} ds-hero-lead-single{{ end }} ds-hero-enter"
-        style="--enter-y:20px;--enter-blur:8px;animation-delay:0.15s">
-        <div class="ds-hero-lead-copy">
-          <p class="ds-hero-quote">
+      <div class="ds-hero-lead ds-hero-enter mt-2 grid grid-cols-1 items-start gap-5 max-md:gap-4.5 animate-hero-enter-1 lg:mt-4">
+        <div class="flex min-w-0 flex-col gap-3">
+          <p class="relative m-0 pl-4.5 text-base leading-relaxed before:absolute before:bottom-1 before:left-0 before:top-1 before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-zinc-500 before:to-zinc-300 dark:before:from-zinc-400 dark:before:to-zinc-700">
             <i>{{ site.Params.slogan }}</i>
-            <span class="ds-hero-quote-author">{{ $heroContent.sloganAuthor }}</span>
+            {{- with $heroContent.sloganAuthor }}
+            <span class="mt-1.5 block text-sm not-italic {{ $descClass }}">{{ . }}</span>
+            {{- end }}
           </p>
-          <p class="ds-hero-motto">
-            <span id="ds-motto-type" aria-live="polite"></span><span class="ds-motto-caret" aria-hidden="true"></span>
+          <p class="m-0 pl-4.5 text-base leading-relaxed {{ $descClass }}">
+            <span id="ds-motto-type" aria-live="polite"></span><span class="ds-motto-caret ml-0.5 inline-block h-4 w-0.5 animate-caret-blink bg-current" aria-hidden="true"></span>
           </p>
         </div>
-        {{ if eq $heroTagsPlacement "lead-right" }}{{ partial "home/hero-tags.html" . }}{{ end }}
       </div>
 
-      {{ if eq $heroTagsPlacement "lead-below" }}
-      <div class="ds-hero-tags-below ds-hero-enter" style="--enter-y:18px;animation-delay:0.22s">
-        {{ partial "home/hero-tags.html" . }}
-      </div>
-      {{ end }}
-
-      <div class="ds-hero-footer ds-hero-enter"
-        style="--enter-y:16px;animation-duration:0.7s;animation-delay:0.3s">
-        <div class="ds-hero-actions">
-          <a class="ds-btn-primary ds-btn-m ds-hero-cta" href="{{ $heroContent.primaryCtaUrl }}">
-            {{ $heroContent.primaryCtaText }}
+      <div class="ds-hero-footer ds-hero-enter flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t pt-5 max-md:gap-4 animate-hero-enter-2 lg:pt-6 {{ if $isPehe }}border-black/20 dark:border-white/20{{ else }}border-white/20{{ end }}">
+        <div class="flex flex-wrap items-center gap-2.5 max-md:gap-2">
+          <a class="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent px-4.5 text-sm font-medium leading-tight no-underline transition duration-400 hover:-translate-y-0.5 hover:shadow-lg max-md:h-9.5 max-md:px-3.5 {{ if $isPehe }}bg-ink text-white shadow-md dark:bg-text-dimmed-primary dark:text-bg-dimmed-primary dark:shadow-black/50{{ else }}bg-white text-neutral-950{{ end }}" href="{{ $primaryCtaUrl }}">
+            {{ $primaryCtaText }}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
-          <a class="ds-btn-secondary ds-btn-m ds-hero-cta" href="{{ $heroContent.secondaryCtaUrl }}">
+          <a class="inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4.5 text-sm font-medium leading-tight no-underline backdrop-blur-md transition duration-400 hover:-translate-y-0.5 hover:shadow-sm max-md:h-9.5 max-md:px-3.5 {{ if $isPehe }}border-black/10 bg-black/5 text-ink hover:border-black/35 dark:border-white/15 dark:bg-white/5 dark:text-text-dimmed-primary dark:hover:border-white/40{{ else }}border-white/15 bg-white/5 text-white hover:border-white/60{{ end }}" href="{{ $secondaryCtaUrl }}">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
-            {{ $heroContent.secondaryCtaText }}
+            {{ $secondaryCtaText }}
           </a>
         </div>
 
-        {{- $followPlatforms := slice "mastodon" "twitter" "x" "threads" "bluesky" "weibo" "instagram" "facebook"
-        "youtube" "tiktok" "bilibili" "fediverse" "pixelfed" "line" "telegram" "douban" -}}
+        {{- $followPlatforms := slice "mastodon" "twitter" "x" "threads" "bluesky" "weibo" "instagram" "facebook" "youtube" "tiktok" "bilibili" "fediverse" "pixelfed" "line" "telegram" "douban" -}}
         {{ with .Site.Params.social }}
-        <div class="flex flex-wrap items-center ds-social-group ds-hero-socials">
+        <div class="ds-social-group ds-hero-socials mt-0 flex flex-wrap items-center gap-2">
           {{ range $index, $item := . }}
           {{ $isFirst := eq $index 0 }}
           {{ $rel := "noopener noreferrer" }}
@@ -125,10 +132,9 @@
           {{ $rel = "me noopener noreferrer" }}
           {{ end }}
           {{ $label := printf "%s %s" $action $item.name }}
-          <a class="ds-btn-secondary ds-btn-m ds-social-btn{{ if $isFirst }} is-expanded{{ end }}" href="{{ $item.url }}"
-            target="_blank" rel="{{ $rel }}" aria-label="{{ $label }}">
-            {{ partial "icon.html" (dict "name" $item.icon "class" "h-5 w-5 fill-current shrink-0") }}
-            <span class="ds-social-label">{{ $label }}</span>
+          <a class="ds-social-btn group inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full border px-0 text-sm font-medium leading-tight no-underline backdrop-blur-md transition-all duration-400 hover:-translate-y-0.5 md:justify-start md:pl-2.5 md:aria-expanded:w-44 {{ if $isPehe }}border-black/10 bg-black/5 text-ink hover:border-black/35 dark:border-white/15 dark:bg-white/5 dark:text-text-dimmed-primary dark:hover:border-white/40{{ else }}border-white/15 bg-white/5 text-white hover:border-white/60{{ end }}" href="{{ $item.url }}" target="_blank" rel="{{ $rel }}" aria-label="{{ $label }}" aria-expanded="{{ if $isFirst }}true{{ else }}false{{ end }}">
+            {{ partial "icon.html" (dict "name" $cleanIcon "class" "h-5 w-5 shrink-0 fill-current") }}
+            <span class="ds-social-label hidden max-w-0 items-center overflow-hidden whitespace-nowrap leading-none opacity-0 transition-all duration-400 group-aria-expanded:max-w-32 group-aria-expanded:opacity-100 md:inline-flex">{{ $label }}</span>
           </a>
           {{ end }}
         </div>
@@ -137,75 +143,70 @@
     </div>
 
     <!-- Right Column: Site Stats Card -->
-    <aside class="ds-hero-side ds-hero-enter order-2 mt-auto md:mt-0 md:self-start w-full mb-1.5 sm:mb-3 md:mb-0"
-      style="--enter-y:20px;animation-duration:0.9s;animation-delay:0.4s" aria-label="{{ $heroContent.statsTitle }}">
-      <div class="ds-hero-stats-card">
-        <div class="ds-hero-stats-head">
-          <div class="ds-hero-stats-heading">
-            <span class="ds-hero-stats-kicker">{{ $heroContent.statsKicker }}</span>
-            <h2 class="ds-hero-stats-title">{{ $heroContent.statsTitle }}</h2>
+    <aside class="ds-hero-side ds-hero-enter relative z-10 order-2 mb-1.5 mt-auto w-full min-w-0 sm:mb-3 md:col-span-2 md:mb-0 md:mt-0 md:self-center animate-hero-enter-3" aria-label="{{ $statsTitle }}">
+      <div class="ds-hero-stats-card relative overflow-hidden rounded-3xl border border-black/7 bg-white p-4.5 text-ink shadow-lg transition duration-400 hover:-translate-y-0.5 hover:border-black/20 hover:shadow-xl dark:hover:border-white/20 dark:border-white/10 dark:bg-bg-dimmed-secondary/70 dark:text-text-dimmed-primary dark:shadow-black/50 dark:hover:bg-bg-dimmed-secondary/90 max-md:rounded-2xl">
+        <div class="pointer-events-none absolute -right-15 -top-17.5 h-45 w-45 rounded-full bg-radial from-zinc-900/8 to-transparent dark:from-white/8" aria-hidden="true"></div>
+        <div class="ds-hero-stats-head relative mb-5.5 flex items-start justify-between gap-4 max-md:mb-4">
+          <div class="flex min-w-0 flex-col gap-2">
+            <span class="text-xs font-semibold leading-none tracking-wider text-ink-muted uppercase dark:text-text-dimmed-secondary max-lg:text-2xs max-lg:tracking-wide max-lg:whitespace-nowrap">{{ $statsKicker }}</span>
+            <h2 class="m-0 text-xl font-bold leading-tight tracking-tight text-ink max-md:text-xl dark:text-text-dimmed-primary">{{ $statsTitle }}</h2>
           </div>
-          <a class="ds-hero-stats-link" href="{{ $heroContent.statsLinkUrl }}" aria-label="{{ $heroContent.statsLinkText }}">
-            <span>{{ $heroContent.statsLinkText }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {{- with $statsLinkUrl }}
+          <a class="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-black/8 bg-black/2 px-3 py-1.75 text-sm font-medium leading-none text-ink no-underline transition duration-400 hover:border-black/25 hover:bg-black/5 hover:text-ink dark:border-white/10 dark:bg-white/5 dark:hover:border-white/25 dark:hover:bg-white/8 dark:hover:text-text-dimmed-highlight" href="{{ . }}" aria-label="{{ $statsLinkText }}">
+            <span>{{ $statsLinkText }}</span>
+            <svg class="transition-transform duration-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 17 17 7" />
               <path d="M7 7h10v10" />
             </svg>
           </a>
+          {{- end }}
         </div>
-        <div class="ds-hero-stats-grid">
-          <div class="ds-hero-stat">
-            <span class="ds-hero-stat-label">{{ $heroContent.statArticleLabel }}</span>
-            <span class="ds-hero-stat-value">{{ lang.FormatNumber 0 (default 0 $articleCount) }}</span>
+        <div class="relative grid grid-cols-2 overflow-hidden rounded-2xl border border-black/6 bg-black/2 dark:border-white/8 dark:bg-white/3">
+          <div class="flex flex-col gap-2 border-b border-r border-black/6 p-3 transition duration-400 hover:bg-black/3 max-md:p-3.5 lg:p-4.5 dark:border-white/8 dark:hover:bg-white/5">
+            <span class="text-sm font-medium leading-none text-ink-muted dark:text-text-dimmed-secondary">{{ $statArticleLabel }}</span>
+            <span class="text-2xl font-bold leading-tight tracking-tight text-ink tabular-nums dark:text-text-dimmed-primary">{{ lang.FormatNumber 0 (default 0 $articleCount) }}</span>
           </div>
-          <div class="ds-hero-stat">
-            <span class="ds-hero-stat-label">{{ $heroContent.statCategoryLabel }}</span>
-            <span class="ds-hero-stat-value">{{ lang.FormatNumber 0 (default 0 $categoryCount) }}</span>
+          <div class="flex flex-col gap-2 border-b border-black/6 p-3 transition duration-400 hover:bg-black/3 max-md:p-3.5 lg:p-4.5 dark:border-white/8 dark:hover:bg-white/5">
+            <span class="text-sm font-medium leading-none text-ink-muted dark:text-text-dimmed-secondary">{{ $statCategoryLabel }}</span>
+            <span class="text-2xl font-bold leading-tight tracking-tight text-ink tabular-nums dark:text-text-dimmed-primary">{{ lang.FormatNumber 0 (default 0 $categoryCount) }}</span>
           </div>
-          <div class="ds-hero-stat">
-            <span class="ds-hero-stat-label">{{ $heroContent.statTagLabel }}</span>
-            <span class="ds-hero-stat-value">{{ lang.FormatNumber 0 (default 0 $tagCount) }}</span>
+          <div class="flex flex-col gap-2 border-r border-black/6 p-3 transition duration-400 hover:bg-black/3 max-md:p-3.5 lg:p-4.5 dark:border-white/8 dark:hover:bg-white/5">
+            <span class="text-sm font-medium leading-none text-ink-muted dark:text-text-dimmed-secondary">{{ $statTagLabel }}</span>
+            <span class="text-2xl font-bold leading-tight tracking-tight text-ink tabular-nums dark:text-text-dimmed-primary">{{ lang.FormatNumber 0 (default 0 $tagCount) }}</span>
           </div>
-          <div class="ds-hero-stat">
-            <span class="ds-hero-stat-label">{{ $heroContent.statWordLabel }}</span>
-            <span class="ds-hero-stat-value">{{ lang.FormatNumber 0 (default 0 $totalWords) }}</span>
+          <div class="flex flex-col gap-2 p-3 transition duration-400 hover:bg-black/3 max-md:p-3.5 lg:p-4.5 dark:hover:bg-white/5">
+            <span class="text-sm font-medium leading-none text-ink-muted dark:text-text-dimmed-secondary">{{ $statWordLabel }}</span>
+            <span class="text-2xl font-bold leading-tight tracking-tight text-ink tabular-nums dark:text-text-dimmed-primary">{{ lang.FormatNumber 0 (default 0 $totalWords) }}</span>
           </div>
         </div>
-        <div class="ds-hero-stats-foot">
-          {{- if or site.Params.not_by_ai site.Params.nonbot }}
-          <div class="ds-hero-pledged">
+        {{- if or .Site.Params.not_by_ai $statsFootLinkUrl }}
+        <div class="relative mt-4.5 flex flex-wrap items-center justify-between gap-3 border-t border-black/6 pt-4 dark:border-white/8">
+          {{- if .Site.Params.not_by_ai }}
+          <div class="ds-hero-pledged flex shrink-0 items-center">
             {{ partial "footer/pledged.html" . }}
           </div>
           {{- end }}
-          <a class="ds-hero-stats-foot-link" href="{{ $heroContent.statsFootLinkUrl }}">{{ $heroContent.statsFootLinkText }}
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {{- with $statsFootLinkUrl }}
+          <a class="group ml-auto inline-flex items-center gap-1 text-sm font-medium text-ink no-underline transition duration-400 hover:opacity-70 dark:text-text-dimmed-primary dark:hover:text-text-dimmed-highlight" href="{{ . }}">{{ $statsFootLinkText }}
+            <svg class="transition-transform duration-400 group-hover:translate-x-0.75" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
           </a>
+          {{- end }}
         </div>
-        {{ if eq $heroTagsPlacement "side-card" }}
-        <div class="ds-hero-stats-tags">
-          {{ partial "home/hero-tags.html" . }}
-        </div>
-        {{ end }}
+        {{- end }}
       </div>
-      <div class="ds-hero-below-roles">
+      <div class="ds-hero-below-roles mt-4 lg:mt-5">
         {{ partial "home/hero-roles.html" . }}
       </div>
     </aside>
 
-    {{ if eq $heroTagsPlacement "hero-strip" }}
-    <div class="ds-hero-tags-strip ds-hero-enter" style="--enter-y:16px;animation-duration:0.7s;animation-delay:0.45s">
-      {{ partial "home/hero-tags.html" . }}
     </div>
-    {{ end }}
 
-    {{- if eq $heroStyle "pehe" }}
+    {{- if $isPehe }}
     <!-- pehe 默认 hero：最新文章卡片作为首屏下半部分 -->
-    <div class="ds-hero-feature ds-hero-enter" style="--enter-y:20px;animation-duration:0.9s;animation-delay:0.55s">
+    <div class="ds-hero-feature ds-hero-enter order-4 w-full min-w-0 animate-hero-enter-4">
       {{- partial "home/feature.html" . -}}
     </div>
     {{- end }}
@@ -214,1766 +215,20 @@
 
 </section>
 
-<!-- DeepSeek Harness Encapsulated Styles -->
-<style>
-  :root,
-  html,
-  body {
-    overflow-x: clip;
-  }
-
-  .ds-hero-root {
-    width: 100vw;
-    max-width: 100vw;
-    position: relative;
-    left: 50%;
-    right: 50%;
-    margin-left: -50vw;
-    margin-right: -50vw;
-    box-sizing: border-box;
-    min-height: 100vh;
-    min-height: 100svh;
-    overflow: hidden;
-    --ds-color-brand: #6799fe;
-    --ds-color-brand-deep: #fff;
-    --ds-color-text-primary: #fff;
-    --ds-color-text-description: hsla(0, 0%, 100%, 0.6);
-    --ds-color-bg-page: #0a0a0a;
-    --ds-color-border-default: hsla(0, 0%, 100%, 0.08);
-    --ds-btn-primary-bg: #fff;
-    --ds-btn-primary-text: #0a0a0a;
-    --ds-btn-primary-hover-bg: rgba(0, 0, 0, 0.2);
-    --ds-btn-secondary-bg: hsla(0, 0%, 100%, 0.06);
-    --ds-btn-secondary-text: #fff;
-    --ds-btn-secondary-border: hsla(0, 0%, 100%, 0.15);
-    --ds-btn-secondary-hover-border: hsla(0, 0%, 100%, 0.6);
-    --ds-btn-secondary-hover-bg: hsla(0, 0%, 100%, 0.2);
-    --ds-radius-pill: 100px;
-    --ds-radius-media: 10px;
-    --ds-space-1: 4px;
-    --ds-space-2: 8px;
-    --ds-space-3: 12px;
-    --ds-space-4: 16px;
-    --ds-space-5: 24px;
-    --ds-space-6: 32px;
-    --ds-space-7: 40px;
-    --ds-space-9: 80px;
-    --ds-space-11: 160px;
-    --ds-blur-glass: 12px;
-    --ds-font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
-    background-color: var(--ds-color-bg-page);
-    color: var(--ds-color-text-primary);
-    font-family: var(--ds-font-sans);
-  }
-
-  @media (min-width: 768px) {
-    .ds-hero-root {
-      min-height: 100vh;
-      min-height: 100svh;
-      height: 100vh;
-      height: 100svh;
-    }
-  }
-
-  .ds-hero-content {
-    position: relative;
-    z-index: 10;
-    padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.25rem));
-  }
-
-  @media (min-width: 768px) {
-    .ds-hero-content {
-      position: absolute;
-      left: 50%;
-      top: 38.2%;
-      transform: translate(-50%, -50%);
-      padding-bottom: 0;
-    }
-  }
-
-  /* Bing Daily Caption: Scroll-Linked Progressive Blur, Scale Down & Fade Dissolve */
-  .ds-bing-caption {
-    --ds-scroll-opacity: 1;
-    --ds-scroll-scale: 1;
-    --ds-scroll-blur: 0px;
-    --ds-scroll-y: 0px;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(0, var(--ds-scroll-y), 0) scale(var(--ds-scroll-scale));
-    filter: blur(var(--ds-scroll-blur));
-    transform-origin: right bottom;
-    will-change: opacity, transform, filter;
-    transition: opacity 0.08s ease-out, transform 0.08s ease-out, filter 0.08s ease-out;
-  }
-
-  .ds-bing-caption.is-loaded {
-    opacity: var(--ds-scroll-opacity);
-  }
-
-  /* ── pehe 默认 hero：标题区 + 统计终端 + 最新文章 ── */
-  /* pehe 不铺满视口，宽度直接跟随 main 的内容列，与页面其他区块对齐 */
-  .ds-hero-root.ds-hero-pehe {
-    width: auto;
-    max-width: none;
-    left: auto;
-    right: auto;
-    margin-left: 0;
-    margin-right: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-content {
-    width: 100%;
-    margin-inline: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-content > :nth-child(2) {
-    min-width: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-feature {
-    grid-column: 1 / -1;
-    order: 4;
-    min-width: 0;
-    width: 100%;
-  }
-
-  /* feature.html 保持原样，只去掉它自带的上下外边距 */
-  .ds-hero-pehe .ds-hero-feature > section {
-    margin-block: 0;
-  }
-
-  @media (min-width: 768px) {
-    .ds-hero-root.ds-hero-pehe {
-      height: auto;
-      min-height: 100vh;
-      min-height: 100svh;
-    }
-
-    .ds-hero-pehe .ds-hero-content {
-      position: relative;
-      left: auto;
-      top: auto;
-      transform: none;
-      min-height: 100vh;
-      min-height: 100svh;
-      align-content: safe center;
-    }
-  }
-
-  /* Pehe Style Clean White Background & Typography */
-  .ds-hero-root.ds-hero-pehe {
-    --ds-color-bg-page: #ffffff;
-    --ds-color-text-primary: #1e232c;
-    --ds-color-text-description: #57606a;
-    --ds-color-border-default: rgba(0, 0, 0, 0.08);
-    --ds-btn-primary-bg: #1e232c;
-    --ds-btn-primary-text: #ffffff;
-    --ds-btn-secondary-bg: rgba(0, 0, 0, 0.04);
-    --ds-btn-secondary-text: #1e232c;
-    --ds-btn-secondary-border: rgba(0, 0, 0, 0.12);
-    --ds-btn-secondary-hover-border: rgba(0, 0, 0, 0.35);
-    --ds-btn-secondary-hover-bg: rgba(0, 0, 0, 0.08);
-    background-color: var(--ds-color-bg-page);
-    color: var(--ds-color-text-primary);
-  }
-
-  .dark .ds-hero-root.ds-hero-pehe,
-  html.dark .ds-hero-root.ds-hero-pehe {
-    --ds-color-bg-page: #22272e;
-    --ds-color-text-primary: #adbac7;
-    --ds-color-text-description: #768390;
-    --ds-color-border-default: rgba(255, 255, 255, 0.1);
-    --ds-btn-primary-bg: #adbac7;
-    --ds-btn-primary-text: #22272e;
-    --ds-btn-secondary-bg: rgba(255, 255, 255, 0.06);
-    --ds-btn-secondary-text: #adbac7;
-    --ds-btn-secondary-border: rgba(255, 255, 255, 0.15);
-    --ds-btn-secondary-hover-border: rgba(255, 255, 255, 0.4);
-    --ds-btn-secondary-hover-bg: rgba(255, 255, 255, 0.12);
-    background-color: var(--ds-color-bg-page);
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe [data-hero-preview-label] {
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-mask {
-    mask: linear-gradient(#000000fc 0%, #000000e8 8.98%, transparent 100%);
-    -webkit-mask: linear-gradient(#000000fc 0%, #000000e8 8.98%, transparent 100%);
-  }
-
-  @keyframes ds-hero-enter {
-    0% {
-      opacity: 0;
-      transform: translateY(var(--enter-y, 20px));
-      filter: blur(var(--enter-blur, 0));
-    }
-
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-  }
-
-  .ds-hero-enter {
-    animation: ds-hero-enter 0.8s ease-out backwards;
-  }
-
-  .ds-container {
-    width: min(100% - 48px, 1140px);
-    margin-inline: auto;
-  }
-
-  @media (min-width: 768px) {
-    .ds-container {
-      width: min(100% - 144px, 1140px);
-    }
-  }
-
-  @media (min-width: 1560px) {
-    .ds-container {
-      width: min(100% - 160px, 1280px);
-    }
-  }
-
-  .ds-text-hero {
-    font-family: "Montserrat", var(--ds-font-sans);
-    font-size: 36px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.5;
-  }
-
-  @media (min-width: 768px) {
-    .ds-text-hero {
-      font-size: 46px;
-    }
-  }
-
-  .ds-text-body {
-    font-size: 16px;
-    line-height: 1.6;
-    text-wrap: pretty;
-    font-weight: 400;
-  }
-
-  .text-ds-brand {
-    color: var(--ds-color-brand);
-  }
-
-  .text-ds-primary {
-    color: var(--ds-color-text-primary);
-  }
-
-  .text-ds-description {
-    color: var(--ds-color-text-description);
-  }
-
-  .gap-ds-1 {
-    gap: var(--ds-space-1);
-  }
-
-  .gap-ds-2 {
-    gap: var(--ds-space-2);
-  }
-
-  .gap-ds-3 {
-    gap: var(--ds-space-3);
-  }
-
-  .gap-ds-4 {
-    gap: var(--ds-space-4);
-  }
-
-  .gap-ds-7 {
-    gap: var(--ds-space-7);
-  }
-
-  .gap-ds-9 {
-    gap: var(--ds-space-9);
-  }
-
-  .px-ds-1 {
-    padding-left: var(--ds-space-1);
-    padding-right: var(--ds-space-1);
-  }
-
-  .px-ds-4 {
-    padding-left: var(--ds-space-4);
-    padding-right: var(--ds-space-4);
-  }
-
-  .py-ds-2 {
-    padding-top: var(--ds-space-2);
-    padding-bottom: var(--ds-space-2);
-  }
-
-  .py-ds-3 {
-    padding-top: var(--ds-space-3);
-    padding-bottom: var(--ds-space-3);
-  }
-
-  .p-ds-5 {
-    padding: var(--ds-space-5);
-  }
-
-  .pt-ds-11 {
-    padding-top: var(--ds-space-11);
-  }
-
-  .pb-ds-11 {
-    padding-bottom: var(--ds-space-11);
-  }
-
-  .mt-ds-2 {
-    margin-top: var(--ds-space-2);
-  }
-
-  .rounded-ds-media {
-    border-radius: var(--ds-radius-media);
-    transform: translateZ(0);
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-  }
-
-  .ds-btn-primary,
-  .ds-btn-secondary {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--ds-space-2);
-    border-radius: var(--ds-radius-pill);
-    font-family: var(--ds-font-sans);
-    font-weight: 500;
-    line-height: 120%;
-    text-decoration: none;
-    cursor: pointer;
-    overflow: hidden;
-    isolation: isolate;
-    transition: border-color 0.35s ease, background-color 0.2s ease;
-  }
-
-  .ds-btn-m {
-    font-size: 15px;
-    padding: var(--ds-space-3) 20px;
-  }
-
-  .ds-btn-primary {
-    background: var(--ds-btn-primary-bg);
-    color: var(--ds-btn-primary-text);
-    border: 1px solid transparent;
-  }
-
-  .ds-btn-secondary {
-    background: var(--ds-btn-secondary-bg);
-    color: var(--ds-btn-secondary-text);
-    border: 1px solid var(--ds-btn-secondary-border);
-    backdrop-filter: blur(var(--ds-blur-glass));
-    -webkit-backdrop-filter: blur(var(--ds-blur-glass));
-  }
-
-  .ds-btn-secondary:hover {
-    border-color: var(--ds-btn-secondary-hover-border);
-  }
-
-  /* Social CTA (Unified Circular Icon on Mobile, Accordion on Desktop) */
-  .ds-social-btn {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border-radius: 9999px;
-    transition: width 0.35s ease, border-color 0.35s ease, background-color 0.2s ease;
-  }
-
-  .ds-social-btn svg {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    display: block;
-  }
-
-  .ds-social-btn .ds-social-label {
-    display: none;
-    align-items: center;
-    max-width: 0;
-    opacity: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    line-height: 1;
-    transition: max-width 0.35s ease, opacity 0.3s ease;
-  }
-
-  @media (min-width: 768px) {
-    .ds-social-btn {
-      padding: 0 0 0 10px;
-      justify-content: flex-start;
-    }
-
-    .ds-social-btn .ds-social-label {
-      display: inline-flex;
-    }
-
-    .ds-social-btn.is-expanded {
-      width: 170px;
-    }
-
-    .ds-social-btn.is-expanded .ds-social-label {
-      max-width: 130px;
-      opacity: 1;
-    }
-  }
-
-  .ds-keywords-line::before {
-    content: '#';
-    margin-right: 0.3em;
-    color: var(--ds-color-brand);
-  }
-
-  .ds-keyword {
-    padding: 0 0.12em;
-    margin: 0 -0.12em;
-    border-radius: 3px;
-    background-image: linear-gradient(rgba(103, 153, 254, 0.28), rgba(103, 153, 254, 0.28));
-    background-size: 100% 0;
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    transition: background-size 0.25s ease, color 0.25s ease;
-  }
-
-  .ds-keyword:hover {
-    background-size: 100% 50%;
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-motto-caret {
-    display: inline-block;
-    width: 2px;
-    height: 1em;
-    margin-left: 2px;
-    vertical-align: -0.15em;
-    background: currentColor;
-    animation: ds-caret-blink 0.9s steps(1) infinite;
-  }
-
-  @keyframes ds-caret-blink {
-
-    0%,
-    49% {
-      opacity: 1;
-    }
-
-    50%,
-    100% {
-      opacity: 0;
-    }
-  }
-
-  /* ── Hero background effects ── */
-  .ds-hero-pehe .ds-hero-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .ds-hero-pehe .ds-hero-grid {
-    position: absolute;
-    inset: -1px;
-    pointer-events: none;
-  }
-
-  .ds-hero-pehe .ds-hero-glow {
-    position: absolute;
-    width: 680px;
-    height: 680px;
-    border-radius: 9999px;
-    filter: blur(100px);
-    opacity: 0.55;
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-glow-a {
-    top: -220px;
-    right: -160px;
-    background: radial-gradient(circle, rgba(103, 153, 254, 0.26) 0%, rgba(103, 153, 254, 0) 68%);
-  }
-
-  .ds-hero-pehe .ds-hero-glow-b {
-    bottom: -280px;
-    left: -180px;
-    background: radial-gradient(circle, rgba(139, 124, 246, 0.18) 0%, rgba(139, 124, 246, 0) 68%);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-glow-a,
-  html.dark .ds-hero-pehe .ds-hero-glow-a {
-    background: radial-gradient(circle, rgba(103, 153, 254, 0.24) 0%, rgba(103, 153, 254, 0) 68%);
-    opacity: 0.62;
-  }
-
-  .dark .ds-hero-pehe .ds-hero-glow-b,
-  html.dark .ds-hero-pehe .ds-hero-glow-b {
-    background: radial-gradient(circle, rgba(139, 124, 246, 0.2) 0%, rgba(139, 124, 246, 0) 68%);
-    opacity: 0.62;
-  }
-
-  /* Option A: soft grid */
-  .ds-hero-pehe[data-hero-bg="soft-grid"] .ds-hero-grid {
-    background-image:
-      linear-gradient(to right, rgba(30, 35, 44, 0.028) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(30, 35, 44, 0.028) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 76% 66% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 76%);
-    -webkit-mask-image: radial-gradient(ellipse 76% 66% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 76%);
-    filter: blur(0.3px);
-  }
-
-  .dark .ds-hero-pehe[data-hero-bg="soft-grid"] .ds-hero-grid,
-  html.dark .ds-hero-pehe[data-hero-bg="soft-grid"] .ds-hero-grid {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
-  }
-
-  .ds-hero-pehe[data-hero-bg="soft-grid"] .ds-hero-glow {
-    filter: blur(110px);
-    opacity: 0.5;
-  }
-
-  /* Option B: aurora */
-  .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-grid {
-    display: none;
-  }
-
-  .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-backdrop {
-    background:
-      radial-gradient(58% 52% at 78% 8%, rgba(103, 153, 254, 0.14) 0%, rgba(103, 153, 254, 0) 72%),
-      radial-gradient(48% 46% at 18% 82%, rgba(139, 124, 246, 0.1) 0%, rgba(139, 124, 246, 0) 74%);
-  }
-
-  .dark .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-backdrop,
-  html.dark .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-backdrop {
-    background:
-      radial-gradient(58% 52% at 78% 8%, rgba(103, 153, 254, 0.2) 0%, rgba(103, 153, 254, 0) 72%),
-      radial-gradient(48% 46% at 18% 82%, rgba(139, 124, 246, 0.16) 0%, rgba(139, 124, 246, 0) 74%);
-  }
-
-  .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-glow {
-    width: 780px;
-    height: 780px;
-    filter: blur(130px);
-    opacity: 0.65;
-  }
-
-  .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-glow-a {
-    top: -280px;
-    right: -200px;
-    background: radial-gradient(circle, rgba(103, 153, 254, 0.34) 0%, rgba(103, 153, 254, 0.08) 42%, rgba(103, 153, 254, 0) 70%);
-  }
-
-  .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-glow-b {
-    bottom: -340px;
-    left: -220px;
-    background: radial-gradient(circle, rgba(139, 124, 246, 0.26) 0%, rgba(139, 124, 246, 0.06) 45%, rgba(139, 124, 246, 0) 72%);
-  }
-
-  .dark .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-glow,
-  html.dark .ds-hero-pehe[data-hero-bg="aurora"] .ds-hero-glow {
-    opacity: 0.72;
-  }
-
-  /* Option C: soft dots */
-  .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-grid {
-    background-image: radial-gradient(circle, rgba(30, 35, 44, 0.13) 1px, transparent 1.2px);
-    background-size: var(--ds-hero-dot-gap, 40px) var(--ds-hero-dot-gap, 40px);
-    mask-image: radial-gradient(ellipse 82% 70% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 82% 70% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 78%);
-  }
-
-  .dark .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-grid,
-  html.dark .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-grid {
-    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 1px, transparent 1.2px);
-  }
-
-  .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-glow {
-    filter: blur(110px);
-    opacity: 0.5;
-  }
-
-  .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-glow-b {
-    display: none;
-  }
-
-  .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-backdrop::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: clamp(140px, 22vh, 280px);
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
-    pointer-events: none;
-  }
-
-  .dark .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-backdrop::after,
-  html.dark .ds-hero-pehe[data-hero-bg="soft-dots"] .ds-hero-backdrop::after {
-    background: linear-gradient(to bottom, rgba(34, 39, 46, 0) 0%, #22272e 100%);
-  }
-
-  .ds-hero-root.ds-hero-pehe {
-    width: 100vw;
-    max-width: 100vw;
-    left: 50%;
-    right: 50%;
-    margin-left: -50vw;
-    margin-right: -50vw;
-  }
-
-  .ds-hero-pehe {
-    --ds-hero-space-stack: clamp(16px, 1.6vw, 20px);
-    --ds-hero-space-block: clamp(28px, 3.4vw, 44px);
-    --ds-hero-space-section: clamp(44px, 5.5vw, 76px);
-    --ds-hero-space-footer: clamp(20px, 2vw, 26px);
-  }
-
-  .ds-hero-pehe .ds-hero-content {
-    width: min(100% - 32px, 1216px);
-    margin-inline: auto;
-    padding-top: calc(var(--ds-header-h, 89px) + clamp(48px, 9vh, 120px));
-    padding-bottom: 0;
-    gap: var(--ds-hero-space-section);
-  }
-
-  @media (min-width: 768px) {
-    .ds-hero-pehe .ds-hero-content {
-      width: min(100% - 48px, 1216px);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .ds-hero-pehe .ds-hero-content {
-      width: min(100% - 64px, 1216px);
-    }
-  }
-
-  .ds-hero-pehe .ds-hero-main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-hero-space-block);
-    min-width: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-masthead {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--ds-hero-space-stack);
-    min-width: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.06em;
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-hero-eyebrow-rule {
-    flex: 1;
-    height: 1px;
-    margin-left: 4px;
-    background: linear-gradient(90deg, rgba(30, 35, 44, 0.34), rgba(30, 35, 44, 0.1));
-  }
-
-  .dark .ds-hero-pehe .ds-hero-eyebrow-rule,
-  html.dark .ds-hero-pehe .ds-hero-eyebrow-rule {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.12));
-  }
-
-  .ds-hero-pehe .ds-hero-status-dot {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: #3fb950;
-    box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.12);
-  }
-
-  .ds-hero-pehe .ds-hero-logo {
-    margin: 0;
-    width: 100%;
-    max-width: 600px;
-    line-height: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-logo-mark {
-    display: block;
-    width: 100%;
-  }
-
-  .ds-hero-pehe .ds-hero-logo svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: 600px;
-  }
-
-  .ds-hero-pehe .ds-hero-lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-    max-width: none;
-  }
-
-  @media (min-width: 1200px) {
-    .ds-hero-pehe .ds-hero-lead {
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-      gap: clamp(20px, 3vw, 36px);
-    }
-  }
-
-  .ds-hero-pehe .ds-hero-masthead + .ds-hero-lead {
-    margin-top: clamp(8px, 1.2vw, 16px);
-  }
-
-  .ds-hero-pehe .ds-hero-lead-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-quote {
-    position: relative;
-    margin: 0;
-    padding-left: 18px;
-    font-size: 1rem;
-    line-height: 1.65;
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-hero-quote::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.25em;
-    bottom: 0.25em;
-    width: 2px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #6799fe, rgba(103, 153, 254, 0.15));
-  }
-
-  .ds-hero-pehe .ds-hero-quote-author {
-    display: block;
-    margin: 6px 0 0;
-    font-style: normal;
-    font-family: inherit;
-    font-size: 0.875rem;
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-hero-motto {
-    margin: 0;
-    padding-left: 18px;
-    font-size: 1rem;
-    line-height: 1.6;
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-hero-tags {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin: 0;
-    padding: 0;
-  }
-
-  .ds-hero-pehe .ds-keyword-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    background: rgba(0, 0, 0, 0.025);
-    font-family: inherit;
-    font-size: 0.875rem;
-    line-height: 1.2;
-    color: var(--ds-color-text-description);
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-  }
-
-  .ds-hero-tags.has-hash .ds-keyword-chip::before {
-    content: "#";
-    color: var(--ds-color-brand);
-    opacity: 0.9;
-  }
-
-  .ds-hero-pehe .ds-keyword-chip:hover {
-    border-color: rgba(103, 153, 254, 0.35);
-    background: rgba(103, 153, 254, 0.08);
-    color: var(--ds-color-text-primary);
-    transform: translateY(-1px);
-  }
-
-  .dark .ds-hero-pehe .ds-keyword-chip,
-  html.dark .ds-hero-pehe .ds-keyword-chip {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.035);
-  }
-
-  .dark .ds-hero-pehe .ds-keyword-chip:hover,
-  html.dark .ds-hero-pehe .ds-keyword-chip:hover {
-    border-color: rgba(103, 153, 254, 0.45);
-    background: rgba(103, 153, 254, 0.12);
-  }
-
-  /* Tag option: outline */
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="outline"] .ds-keyword-chip {
-    border-color: rgba(30, 35, 44, 0.16);
-    background: transparent;
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="outline"] .ds-keyword-chip:hover {
-    border-color: rgba(103, 153, 254, 0.5);
-    background: rgba(103, 153, 254, 0.06);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="outline"] .ds-keyword-chip,
-  html.dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="outline"] .ds-keyword-chip {
-    border-color: rgba(255, 255, 255, 0.18);
-    background: transparent;
-    color: #adbac7;
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="outline"] .ds-keyword-chip:hover,
-  html.dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="outline"] .ds-keyword-chip:hover {
-    border-color: rgba(103, 153, 254, 0.5);
-    background: rgba(103, 153, 254, 0.1);
-  }
-
-  /* Tag option: inline text with separators */
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="inline"] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-    font-size: 0.875rem;
-    line-height: 1.95;
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="inline"] .ds-keyword-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    font-size: inherit;
-    line-height: inherit;
-    color: inherit;
-    transition: color 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="inline"] .ds-keyword-chip:hover {
-    border: 0;
-    background: transparent;
-    color: var(--ds-color-text-primary);
-    transform: none;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="inline"] .ds-keyword-chip:not(:last-child)::after {
-    content: "·";
-    margin: 0 6px;
-    color: rgba(30, 35, 44, 0.32);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="inline"] .ds-keyword-chip:not(:last-child)::after,
-  html.dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="inline"] .ds-keyword-chip:not(:last-child)::after {
-    color: rgba(255, 255, 255, 0.32);
-  }
-
-  /* Tag option: two-column list with dots */
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="columns"] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 14px;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="columns"] .ds-keyword-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    font-size: 0.875rem;
-    line-height: 1.4;
-    color: var(--ds-color-text-description);
-    transition: color 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="columns"] .ds-keyword-chip::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    flex-shrink: 0;
-    margin-right: 8px;
-    border-radius: 999px;
-    background: #6799fe;
-    opacity: 0.8;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="columns"] .ds-keyword-chip:hover {
-    border: 0;
-    background: transparent;
-    color: var(--ds-color-text-primary);
-    transform: none;
-  }
-
-  /* Tag option: brand-tinted pills */
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="brand"] .ds-keyword-chip {
-    border-color: rgba(103, 153, 254, 0.3);
-    background: rgba(103, 153, 254, 0.12);
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="brand"] .ds-keyword-chip:hover {
-    border-color: rgba(103, 153, 254, 0.5);
-    background: rgba(103, 153, 254, 0.2);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="brand"] .ds-keyword-chip,
-  html.dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="brand"] .ds-keyword-chip {
-    border-color: rgba(103, 153, 254, 0.38);
-    background: rgba(103, 153, 254, 0.16);
-    color: var(--ds-color-text-primary);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="brand"] .ds-keyword-chip:hover,
-  html.dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="brand"] .ds-keyword-chip:hover {
-    border-color: rgba(103, 153, 254, 0.55);
-    background: rgba(103, 153, 254, 0.24);
-  }
-
-  /* Tag option: uppercase tracked text */
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    line-height: 1.9;
-    text-transform: uppercase;
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"] .ds-keyword-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    font-size: inherit;
-    font-weight: inherit;
-    letter-spacing: inherit;
-    line-height: inherit;
-    color: inherit;
-    transition: color 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"] .ds-keyword-chip:hover {
-    border: 0;
-    background: transparent;
-    color: var(--ds-color-text-primary);
-    transform: none;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"] .ds-keyword-chip:not(:last-child)::after {
-    content: "·";
-    margin: 0 9px;
-    color: rgba(30, 35, 44, 0.32);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"] .ds-keyword-chip:not(:last-child)::after,
-  html.dark .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"] .ds-keyword-chip:not(:last-child)::after {
-    color: rgba(255, 255, 255, 0.32);
-  }
-
-  /* caps 分组节奏：第一行更密，第二行更疏 */
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"]:first-child {
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    text-transform: none;
-  }
-
-  .ds-hero-pehe .ds-hero-tag-group[data-hero-tags="caps"]:first-child .ds-keyword-chip:not(:last-child)::after {
-    margin: 0 5px;
-  }
-
-  /* Tag placements */
-  .ds-hero-pehe .ds-hero-lead.ds-hero-lead-single {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ds-hero-pehe .ds-hero-tags-under {
-    width: 100%;
-  }
-
-  .ds-hero-pehe .ds-hero-tags-under .ds-hero-tags {
-    gap: 12px;
-  }
-
-  .ds-hero-pehe .ds-hero-tags-below {
-    width: 100%;
-    margin-top: -12px;
-  }
-
-  .ds-hero-pehe .ds-hero-tags-below .ds-hero-tags {
-    gap: 12px;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-tags {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-tags,
-  html.dark .ds-hero-pehe .ds-hero-stats-tags {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .ds-hero-pehe .ds-hero-stats-tags .ds-hero-tags {
-    gap: 12px;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-tags .ds-hero-tag-group {
-    gap: 6px;
-  }
-
-  .ds-hero-pehe .ds-hero-tags-strip {
-    grid-column: 1 / -1;
-    order: 3;
-    width: 100%;
-    padding-top: 20px;
-    border-top: 1px solid rgba(30, 35, 44, 0.18);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tags-strip,
-  html.dark .ds-hero-pehe .ds-hero-tags-strip {
-    border-top-color: rgba(255, 255, 255, 0.2);
-  }
-
-  .ds-hero-pehe .ds-hero-tags-strip .ds-hero-tags {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 24px;
-  }
-
-  .ds-hero-pehe .ds-hero-tags-strip .ds-hero-tag-group + .ds-hero-tag-group {
-    padding-left: 24px;
-    border-left: 1px solid rgba(30, 35, 44, 0.14);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-tags-strip .ds-hero-tag-group + .ds-hero-tag-group,
-  html.dark .ds-hero-pehe .ds-hero-tags-strip .ds-hero-tag-group + .ds-hero-tag-group {
-    border-left-color: rgba(255, 255, 255, 0.16);
-  }
-
-  .ds-hero-pehe .ds-hero-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 24px;
-    padding-top: var(--ds-hero-space-footer);
-    border-top: 1px solid rgba(30, 35, 44, 0.18);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-footer,
-  html.dark .ds-hero-pehe .ds-hero-footer {
-    border-top-color: rgba(255, 255, 255, 0.2);
-  }
-
-  .ds-hero-pehe .ds-hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .ds-hero-pehe .ds-hero-below-roles {
-    margin-top: clamp(16px, 1.6vw, 22px);
-  }
-
-  .ds-hero-pehe .ds-hero-role-signature {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-  }
-
-  .ds-hero-pehe .ds-hero-role-signature-dot {
-    width: 5px;
-    height: 5px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: #6799fe;
-  }
-
-  .ds-hero-pehe .ds-hero-role-signature-item {
-    font-family: inherit;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    line-height: 1.4;
-    text-transform: uppercase;
-    color: var(--ds-color-text-description);
-    white-space: nowrap;
-  }
-
-  .ds-hero-pehe .ds-hero-role-signature-sep {
-    font-size: 0.6875rem;
-    line-height: 1.4;
-    color: rgba(30, 35, 44, 0.26);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-role-signature-sep,
-  html.dark .ds-hero-pehe .ds-hero-role-signature-sep {
-    color: rgba(255, 255, 255, 0.26);
-  }
-
-  .ds-hero-pehe .ds-hero-role-signature-rule {
-    flex: 1;
-    height: 1px;
-    min-width: 16px;
-    background: linear-gradient(90deg, rgba(30, 35, 44, 0.14), rgba(30, 35, 44, 0));
-  }
-
-  .dark .ds-hero-pehe .ds-hero-role-signature-rule,
-  html.dark .ds-hero-pehe .ds-hero-role-signature-rule {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-  }
-
-  .ds-hero-pehe .ds-hero-cta {
-    height: 40px;
-    padding: 0 18px;
-    gap: 8px;
-  }
-
-  .ds-hero-pehe .ds-btn-primary.ds-hero-cta {
-    box-shadow: 0 8px 20px -8px rgba(30, 35, 44, 0.45);
-  }
-
-  .dark .ds-hero-pehe .ds-btn-primary.ds-hero-cta,
-  html.dark .ds-hero-pehe .ds-btn-primary.ds-hero-cta {
-    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
-  }
-
-  .ds-hero-pehe .ds-hero-socials {
-    margin-top: 0;
-    gap: 8px;
-  }
-
-  .ds-hero-pehe .ds-social-btn {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-  }
-
-  .ds-hero-pehe .ds-social-btn svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  @media (min-width: 768px) {
-    .ds-hero-pehe .ds-social-btn {
-      padding: 0 0 0 10px;
-    }
-
-    .ds-hero-pehe .ds-social-btn.is-expanded {
-      width: 170px;
-    }
-
-    .ds-hero-pehe .ds-social-btn.is-expanded .ds-social-label {
-      max-width: 130px;
-    }
-  }
-
-  .ds-hero-pehe .ds-hero-side {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-    margin-bottom: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-pledged {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-  }
-
-  .ds-hero-pehe .ds-pledged {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-card {
-    position: relative;
-    overflow: hidden;
-    padding: clamp(18px, 1.7vw, 24px);
-    border: 1px solid rgba(0, 0, 0, 0.07);
-    border-radius: 26px;
-    background: #ffffff;
-    box-shadow: 0 22px 60px -32px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.03);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease,
-      border-color 0.3s ease, background-color 0.3s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-card::before {
-    content: "";
-    position: absolute;
-    top: -70px;
-    right: -60px;
-    width: 180px;
-    height: 180px;
-    border-radius: 999px;
-    background: radial-gradient(circle, rgba(103, 153, 254, 0.16) 0%, rgba(103, 153, 254, 0) 70%);
-    pointer-events: none;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-card:hover {
-    border-color: rgba(103, 153, 254, 0.3);
-    transform: translateY(-2px);
-    box-shadow: 0 28px 70px -32px rgba(103, 153, 254, 0.28), 0 8px 20px rgba(0, 0, 0, 0.05);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-card,
-  html.dark .ds-hero-pehe .ds-hero-stats-card {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(45, 51, 59, 0.72);
-    box-shadow: 0 22px 60px -32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-card:hover,
-  html.dark .ds-hero-pehe .ds-hero-stats-card:hover {
-    border-color: rgba(103, 153, 254, 0.35);
-    background: rgba(45, 51, 59, 0.9);
-  }
-
-  .ds-hero-pehe .ds-hero-stats-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 22px;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-heading {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-kicker {
-    font-family: inherit;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ds-color-text-description);
-  }
-
-  @media (max-width: 1023px) {
-    .ds-hero-pehe .ds-hero-stats-kicker {
-      font-size: 0.6875rem;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-    }
-  }
-
-  .ds-hero-pehe .ds-hero-stats-title {
-    margin: 0;
-    font-family: inherit;
-    font-size: clamp(1.25rem, 1.6vw, 1.375rem);
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-hero-stats-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    padding: 7px 12px;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.025);
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1;
-    color: var(--ds-color-text-primary);
-    text-decoration: none;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-link:hover {
-    border-color: rgba(103, 153, 254, 0.35);
-    background: rgba(103, 153, 254, 0.08);
-    color: #4c7ee8;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-link svg {
-    transition: transform 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-link:hover svg {
-    transform: translate(2px, -2px);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-link,
-  html.dark .ds-hero-pehe .ds-hero-stats-link {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-link:hover,
-  html.dark .ds-hero-pehe .ds-hero-stats-link:hover {
-    border-color: rgba(103, 153, 254, 0.35);
-    background: rgba(103, 153, 254, 0.14);
-    color: #9dbdff;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
-    overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 0 15px 0 15px;
-    background: rgba(0, 0, 0, 0.02);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-grid,
-  html.dark .ds-hero-pehe .ds-hero-stats-grid {
-    border-color: rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.035);
-  }
-
-  .ds-hero-pehe .ds-hero-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: clamp(12px, 1.3vw, 18px);
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    transition: background-color 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-stat:nth-child(1),
-  .ds-hero-pehe .ds-hero-stat:nth-child(2) {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  }
-
-  .ds-hero-pehe .ds-hero-stat:nth-child(odd) {
-    border-right: 1px solid rgba(0, 0, 0, 0.06);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stat:nth-child(1),
-  .dark .ds-hero-pehe .ds-hero-stat:nth-child(2),
-  html.dark .ds-hero-pehe .ds-hero-stat:nth-child(1),
-  html.dark .ds-hero-pehe .ds-hero-stat:nth-child(2) {
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stat:nth-child(odd),
-  html.dark .ds-hero-pehe .ds-hero-stat:nth-child(odd) {
-    border-right-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .ds-hero-pehe .ds-hero-stat:hover {
-    background: rgba(103, 153, 254, 0.06);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stat:hover,
-  html.dark .ds-hero-pehe .ds-hero-stat:hover {
-    background: rgba(103, 153, 254, 0.1);
-  }
-
-  .ds-hero-pehe .ds-hero-stat-label {
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1;
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-hero-stat-value {
-    font-family: inherit;
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--ds-color-text-primary);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-foot,
-  html.dark .ds-hero-pehe .ds-hero-stats-foot {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .ds-hero-pehe .ds-hero-stats-foot-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-left: auto;
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--ds-color-text-primary);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-foot-link svg {
-    transition: transform 0.2s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-foot-link:hover {
-    color: #4c7ee8;
-  }
-
-  .ds-hero-pehe .ds-hero-stats-foot-link:hover svg {
-    transform: translateX(3px);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-stats-foot-link:hover,
-  html.dark .ds-hero-pehe .ds-hero-stats-foot-link:hover {
-    color: #9dbdff;
-  }
-
-  .ds-hero-pehe .ds-hero-feature-card {
-    background: #f4f4f5;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    border-radius: 26px;
-    box-shadow: 0 22px 60px -32px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.03);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.3s ease, background-color 0.3s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-feature-card:hover {
-    background: #dbeafe;
-    border-color: rgba(103, 153, 254, 0.35);
-    transform: translateY(-2px);
-    box-shadow: 0 28px 70px -32px rgba(103, 153, 254, 0.3), 0 8px 20px rgba(0, 0, 0, 0.06);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-feature-card,
-  html.dark .ds-hero-pehe .ds-hero-feature-card {
-    background: #2d333b;
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 22px 60px -32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  .dark .ds-hero-pehe .ds-hero-feature-card:hover,
-  html.dark .ds-hero-pehe .ds-hero-feature-card:hover {
-    background: #252a33;
-    border-color: rgba(103, 153, 254, 0.35);
-  }
-
-  .ds-hero-pehe .ds-feature-copy {
-    align-self: center;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .ds-hero-pehe .ds-feature-meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .ds-hero-pehe .ds-feature-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(103, 153, 254, 0.3);
-    background: rgba(103, 153, 254, 0.08);
-    font-family: inherit;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    color: #4c7ee8;
-  }
-
-  .dark .ds-hero-pehe .ds-feature-badge,
-  html.dark .ds-hero-pehe .ds-feature-badge {
-    border-color: rgba(103, 153, 254, 0.35);
-    background: rgba(103, 153, 254, 0.12);
-    color: #9dbdff;
-  }
-
-  .ds-hero-pehe .ds-feature-meta time {
-    font-family: inherit;
-    font-size: 0.875rem;
-    color: var(--ds-color-text-description);
-  }
-
-  .ds-hero-pehe .ds-feature-title {
-    margin: 0;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-feature-summary {
-    margin: 14px 0 0;
-    font-size: 1rem;
-    line-height: 1.75;
-    color: var(--ds-color-text-description);
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .ds-hero-pehe .ds-feature-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 20px;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--ds-color-text-primary);
-  }
-
-  .ds-hero-pehe .ds-feature-more svg {
-    transition: transform 0.25s ease;
-  }
-
-  .ds-hero-pehe .ds-hero-feature-card:hover .ds-feature-more svg {
-    transform: translateX(3px);
-  }
-
-  @media (max-width: 767px) {
-    .ds-hero-pehe .ds-hero-content {
-      padding-top: calc(var(--ds-header-h, 89px) + 36px);
-    }
-
-    .ds-hero-pehe .ds-hero-eyebrow {
-      font-size: 0.8125rem;
-      letter-spacing: 0.04em;
-    }
-
-    .ds-hero-pehe .ds-hero-logo,
-    .ds-hero-pehe .ds-hero-logo svg {
-      max-width: none;
-    }
-
-    .ds-hero-pehe .ds-hero-lead {
-      gap: 18px;
-    }
-
-    .ds-hero-pehe .ds-hero-tags {
-      gap: 14px;
-    }
-
-    .ds-hero-pehe .ds-hero-tags-strip .ds-hero-tags {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .ds-hero-pehe .ds-hero-tags-strip .ds-hero-tag-group + .ds-hero-tag-group {
-      padding-left: 0;
-      border-left: 0;
-    }
-
-    .ds-hero-pehe .ds-hero-tag-group {
-      gap: 6px;
-    }
-
-    .ds-hero-pehe .ds-hero-footer {
-      gap: 16px;
-    }
-
-    .ds-hero-pehe .ds-hero-actions {
-      gap: 8px;
-    }
-
-    .ds-hero-pehe .ds-hero-cta {
-      height: 38px;
-      padding: 0 14px;
-    }
-
-    .ds-hero-pehe .ds-hero-stats-card {
-      padding: 18px;
-      border-radius: 22px;
-    }
-
-    .ds-hero-pehe .ds-hero-stats-head {
-      margin-bottom: 16px;
-    }
-
-    .ds-hero-pehe .ds-hero-stats-title {
-      font-size: 1.25rem;
-    }
-
-    .ds-hero-pehe .ds-hero-stat {
-      padding: 14px;
-    }
-
-    .ds-hero-pehe .ds-hero-stat-value {
-      font-size: 1.5rem;
-    }
-
-    .ds-hero-pehe .ds-hero-feature-card {
-      padding: 16px;
-      border-radius: 22px;
-    }
-
-    .ds-hero-pehe .ds-feature-summary {
-      -webkit-line-clamp: 3;
-    }
-  }
-
-  .ds-selection-section {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  .ds-home-divider {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    width: 100%;
-    height: clamp(88px, 11vw, 160px);
-    pointer-events: none;
-  }
-
-  .ds-home-divider-line {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(30, 35, 44, 0), rgba(30, 35, 44, 0.14));
-  }
-
-  .ds-home-divider-line:last-child {
-    background: linear-gradient(90deg, rgba(30, 35, 44, 0.14), rgba(30, 35, 44, 0));
-  }
-
-  .dark .ds-home-divider-line,
-  html.dark .ds-home-divider-line {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.16));
-  }
-
-  .dark .ds-home-divider-line:last-child,
-  html.dark .ds-home-divider-line:last-child {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-  }
-
-  .ds-home-divider-mark {
-    width: 5px;
-    height: 5px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: #6799fe;
-  }
-
-
-  .ds-selection-section > div:first-child {
-    margin-bottom: 2rem;
-  }
-</style>
-
-<!-- Interaction Scripts (Header, Accordion, Motto Typewriter) -->
+<!-- Interaction Scripts (Header, Motto Typewriter) -->
 <script>
   (function () {
-    // 1. Social Accordion (stable hover state)
-    function initSocialAccordion() {
-      const groups = document.querySelectorAll('.ds-social-group');
-      groups.forEach((group) => {
-        const btns = Array.from(group.querySelectorAll('.ds-social-btn'));
-        if (!btns.length) return;
-        let active = btns[0];
-        const setActive = (btn) => {
-          if (btn === active) return;
-          active = btn;
-          btns.forEach((b) => b.classList.toggle('is-expanded', b === btn));
-        };
-        btns.forEach((btn) => {
-          btn.addEventListener('mouseenter', () => setActive(btn));
-        });
-        group.addEventListener('mouseleave', () => setActive(btns[0]));
-      });
-    }
-
-    // 2. Header Overlay & Scroll Integration (Header Frosted Blur + Latest Card Dissolve)
     function initHeaderIntegration() {
       document.body.classList.add('ds-has-hero');
-      {{- if eq $heroStyle "pehe" -}}
+      {{- if $isPehe -}}
       document.body.classList.add('ds-hero-pehe');
       {{- end -}}
       const header = document.getElementById('page-header');
-      const bingCaption = document.getElementById('ds-bing-caption');
 
       const updateHeaderHeight = () => {
         if (!header) return;
         const h = header.offsetHeight || 89;
-        document.documentElement.style.setProperty('--ds-header-h', `${h}px`);
+        document.documentElement.style.setProperty('--ds-header-h', h + 'px');
       };
       updateHeaderHeight();
       window.addEventListener('resize', updateHeaderHeight);
@@ -1981,8 +236,6 @@
       let ticking = false;
       const updateScrollEffects = () => {
         const scrollY = window.scrollY || window.pageYOffset || 0;
-
-        // Header glass state
         if (header) {
           if (scrollY > 80) {
             header.classList.add('is-scrolled');
@@ -1990,35 +243,6 @@
             header.classList.remove('is-scrolled');
           }
         }
-
-        // Bing 每日一图说明：滚动时渐进模糊、缩小并淡出
-        if (bingCaption) {
-          const startScroll = 30; // 滚动超过 30px 后开始产生渐变
-          const fadeDistance = Math.max(480, (window.innerHeight || 800) * 0.55); // 动态延续约半屏的平滑过渡距离（~500px）
-          const rawProgress = Math.min(1, Math.max(0, (scrollY - startScroll) / fadeDistance));
-
-          // Smoothstep 平滑缓动曲线
-          const smooth = rawProgress * rawProgress * (3 - 2 * rawProgress);
-
-          const opacity = (1 - smooth).toFixed(3);
-          const scale = (1 - smooth * 0.16).toFixed(3);
-          const blur = (smooth * 10).toFixed(2);
-          const translateY = (smooth * 20).toFixed(1);
-
-          bingCaption.style.setProperty('--ds-scroll-opacity', opacity);
-          bingCaption.style.setProperty('--ds-scroll-scale', scale);
-          bingCaption.style.setProperty('--ds-scroll-blur', `${blur}px`);
-          bingCaption.style.setProperty('--ds-scroll-y', `${translateY}px`);
-
-          if (rawProgress >= 0.99) {
-            bingCaption.style.pointerEvents = 'none';
-            bingCaption.style.visibility = 'hidden';
-          } else if (bingCaption.classList.contains('is-loaded')) {
-            bingCaption.style.pointerEvents = 'auto';
-            bingCaption.style.visibility = 'visible';
-          }
-        }
-
         ticking = false;
       };
 
@@ -2033,7 +257,24 @@
       updateScrollEffects();
     }
 
-    // 3. Motto typewriter
+    function initSocialAccordion() {
+      const groups = document.querySelectorAll('.ds-social-group');
+      groups.forEach((group) => {
+        const btns = Array.from(group.querySelectorAll('.ds-social-btn'));
+        if (!btns.length) return;
+        let active = btns[0];
+        const setActive = (btn) => {
+          if (btn === active) return;
+          active = btn;
+          btns.forEach((b) => b.setAttribute('aria-expanded', b === btn ? 'true' : 'false'));
+        };
+        btns.forEach((btn) => {
+          btn.addEventListener('mouseenter', () => setActive(btn));
+        });
+        group.addEventListener('mouseleave', () => setActive(btns[0]));
+      });
+    }
+
     function initMottoTypewriter() {
       const el = document.getElementById('ds-motto-type');
       if (!el) return;

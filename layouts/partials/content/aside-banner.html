@@ -1,29 +1,106 @@
-<div class="rounded-2xl p-8 text-zinc-700 dark:text-text-dimmed-primary bg-zinc-100 dark:bg-bg-dimmed-secondary mb-10 flex-col items-center justify-center gap-6 hidden md:flex">
+{{- $author := .Site.Params.Author -}}
+{{- $tagGroups := site.Params.heroTagGroups -}}
+{{- if not $tagGroups -}}
+	{{- with site.Params.keywords -}}
+		{{- $tagGroups = slice . -}}
+	{{- end -}}
+{{- end -}}
+{{- $topics := slice -}}
+{{- $roles := slice -}}
+{{- with $tagGroups -}}
+	{{- $topics = index . 0 -}}
+	{{- if ge (len .) 1 -}}
+		{{- $roles = index . 1 -}}
+	{{- end -}}
+{{- end -}}
+{{- $translation := site.Params.slogan_hover -}}
+{{- if not $translation -}}
+	{{- with site.Params.heroMottoPhrases -}}
+		{{- $translation = index . 0 -}}
+	{{- end -}}
+{{- end -}}
 
-	<div class="shrink-0">
-		<img class="h-20 w-20 rounded-full object-cover ring-4 ring-white dark:ring-text-dimmed-tertiary shadow-lg" width="144" height="144" alt="{{ .Site.Title }}" src="{{ with .Site.Params.Author.avatar }}{{ . }}{{ else }} {{ .Site.Params.logo }} {{ end }}">
+<div class="ds-article-banner relative mx-auto w-full max-w-90 overflow-hidden rounded-3xl bg-white font-sans text-lg leading-8 text-ink shadow-sm dark:border dark:border-white/10 dark:bg-bg-dimmed-secondary dark:text-text-dimmed-highlight dark:shadow-lg dark:shadow-black/25">
+
+	<div class="ds-article-banner__cover relative flex h-24 items-start overflow-hidden border-b border-black/8 bg-zinc-50 bg-linear-135 from-zinc-900/8 via-zinc-900/2 to-transparent px-4 py-4 dark:border-border-dimmed-primary dark:bg-bg-dimmed-subtle dark:from-white/8 dark:via-white/2">
+		<span class="pointer-events-none absolute inset-0 bg-radial from-zinc-900/15 to-transparent to-10% bg-repeat bg-size-(--banner-dot-gap) mask-r-from-55% mask-b-from-55% dark:from-white/15" aria-hidden="true"></span>
+		<span class="ds-article-banner__cover-label relative z-10 inline-flex items-center gap-1.5 text-3xs font-semibold uppercase tracking-wider text-ink/60 dark:text-text-dimmed-primary/70">
+			<span class="h-1 w-1 rounded-full bg-zinc-500 ring-2 ring-zinc-500/15 dark:bg-zinc-400" aria-hidden="true"></span>
+			Since {{ .Site.Params.startYear | default 2006 }}
+		</span>
+		<span class="ds-article-banner__cover-ring pointer-events-none absolute -right-7 -top-13 h-28 w-28 rounded-full border border-black/10 after:absolute after:inset-4 after:rounded-full after:border after:border-black/8 dark:border-white/10 dark:after:border-white/8" aria-hidden="true"></span>
 	</div>
 
-	<div class="flex items-center justify-center gap-0.5 text-zinc-950 dark:text-text-dimmed-primary hover:cursor-text">
-		{{- with .Site.Params.Author.svg -}}
-			{{ partial "icon.html" (dict "name" . "class" "w-auto h-7 fill-current") }}
-		{{- else -}}
-			<span class="text-3xl font-bold uppercase">{{- .Site.Params.Author.ID -}}</span>
-		{{- end -}}
-	</div>
+	<div class="ds-article-banner__body relative z-10 px-4 pb-6">
 
-	<div class="group relative text-center p-4">
-		<p class="font-semibold transition-opacity duration-300 group-hover:opacity-0">
-			{{ .Site.Params.slogan }}
-		</p>
-		<p class="font-semibold absolute top-4 left-0 right-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-			{{ .Site.Params.slogan_hover }}
-		</p>
-	</div>
+		<div class="ds-article-banner__identity -mt-8 mb-9 flex items-stretch gap-3">
+			<img class="ds-article-banner__avatar h-16 w-16 shrink-0 rounded-full border-3 border-white bg-white object-cover shadow-md dark:border-bg-dimmed-secondary dark:bg-bg-dimmed-secondary dark:shadow-black/40" width="64" height="64" loading="lazy" decoding="async"
+				alt="{{ $author.name | default .Site.Title }}"
+				src="{{ with $author.avatar }}{{ . }}{{ else }}{{ .Site.Params.logo }}{{ end }}">
+			<div class="ds-article-banner__meta flex min-h-16 min-w-0 flex-1 flex-col justify-between gap-2 pt-1">
+				<div class="ds-article-banner__name flex items-center text-ink dark:text-text-dimmed-highlight">
+					{{- with $author.svg -}}
+						{{ partial "icon.html" (dict "name" . "class" "ds-article-banner__wordmark h-6 w-auto fill-current") }}
+					{{- else -}}
+						<span class="ds-article-banner__wordmark-text text-xl font-extrabold uppercase leading-none tracking-tight">{{ $author.ID | default .Site.Title }}</span>
+					{{- end -}}
+				</div>
+				{{- with $roles }}
+				<div class="ds-article-banner__roles flex flex-wrap items-center text-3xs font-bold uppercase leading-normal tracking-wide text-zinc-500 dark:text-zinc-400">
+					{{- range $i, $role := . -}}
+						{{- if $i }}<span class="mx-1 opacity-40" aria-hidden="true">/</span>{{ end -}}
+						<span class="ds-article-banner__role inline-flex items-center">{{ $role }}</span>
+					{{- end -}}
+				</div>
+				{{- end }}
+			</div>
+		</div>
 
-	<div class="w-full grid grid-cols-4 gap-4 px-6 pt-4 border-t border-zinc-200 dark:border-border-dimmed-primary">
-		{{- /* 使用 partialCached 缓存整个统计 partial */ -}}
-		{{- partialCached "content/stats-partial.html" . -}}
+		{{- with .Site.Params.slogan }}
+		<div class="ds-article-banner__slogan mb-9">
+			<p class="ds-article-banner__slogan-main m-0 text-lg font-semibold leading-8 text-zinc-600 dark:text-zinc-400">{{ . }}</p>
+			{{- with $translation }}
+			<p class="ds-article-banner__translation mt-2 m-0 text-sm font-medium leading-6 text-zinc-400 dark:text-zinc-500">{{ . }}</p>
+			{{- end }}
+		</div>
+		{{- end }}
+
+		{{- with $topics }}
+		<div class="ds-article-banner__tags mb-9 flex flex-col gap-2">
+			<div class="ds-article-banner__tag-group--topics flex min-w-0 flex-wrap items-center gap-1.5 lg:grid lg:grid-cols-4 lg:gap-1">
+				{{- range . -}}
+					<span class="ds-article-banner__tag inline-flex items-center justify-center rounded-full border border-black/8 bg-black/3 px-1.75 py-0.75 text-2xs font-medium leading-snug text-zinc-600 transition duration-400 hover:border-black/25 hover:bg-black/5 hover:text-ink dark:hover:border-white/25 dark:hover:bg-white/8 dark:border-white/8 dark:bg-white/5 dark:text-zinc-400 dark:hover:bg-white/8 dark:hover:text-text-dimmed-highlight lg:overflow-hidden lg:whitespace-nowrap lg:px-0 lg:text-ellipsis motion-reduce:transition-none">{{ . }}</span>
+				{{- end -}}
+			</div>
+		</div>
+		{{- end }}
+
+		{{- with .Site.Params.social }}
+		<div class="ds-article-banner__socials mb-9 flex w-full items-center justify-center gap-4 border-t border-black/8 px-1 pt-5 dark:border-border-dimmed-primary">
+			{{- $shown := 0 -}}
+			{{- range . -}}
+				{{- if and .icon .url -}}
+					{{- if gt $shown 0 -}}
+						<span class="ds-article-banner__social-sep text-sm leading-none text-zinc-300 dark:text-zinc-600" aria-hidden="true">/</span>
+					{{- end -}}
+					{{- $shown = add $shown 1 -}}
+					{{- $clean := replaceRE "(-full)?-color$" "" (lower (or .icon "")) -}}
+					{{- $rel := "noopener noreferrer" -}}
+					{{- if or (eq (lower .name) "mastodon") (eq $clean "mastodon") -}}
+						{{- $rel = "me noopener noreferrer" -}}
+					{{- end -}}
+					<a class="ds-article-banner__social inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/8 bg-black/2 text-zinc-900 no-underline transition duration-400 hover:-translate-y-0.5 hover:border-zinc-900/30 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-bg-dimmed-secondary dark:hover:shadow-lg dark:hover:shadow-black/50 motion-reduce:transition-none" href="{{ .url }}" target="_blank" rel="{{ $rel }}" title="{{ .name }}" aria-label="{{ .name }}">
+						{{ partial "icon.html" (dict "name" $clean "class" "ds-article-banner__social-icon block h-4 w-4 fill-current") }}
+					</a>
+				{{- end -}}
+			{{- end -}}
+		</div>
+		{{- end }}
+
+		<div class="ds-article-banner__stats grid w-full grid-cols-4 gap-0 rounded-xl border border-black/8 bg-black/2 px-1 py-4 dark:border-border-dimmed-primary dark:bg-white/2">
+			{{- partialCached "content/stats-partial.html" . -}}
+		</div>
+
 	</div>
 
 </div>

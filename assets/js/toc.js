@@ -38,6 +38,14 @@ function initToc(tocInner, headingSelector) {
     return tocLinks.find(link => matchHref(link, heading.id)) || null;
   };
 
+  const syncMobileToc = (activeIdx) => {
+    const mobileList = document.getElementById('toc-mobile-list');
+    if (!mobileList) return;
+    mobileList.querySelectorAll('a').forEach((l, i) => {
+      l.setAttribute('data-active', String(activeIdx >= 0 && i === activeIdx));
+    });
+  };
+
   const updateActiveVisuals = (link) => {
     if (link === currentActiveLink) return;
     currentActiveLink = link;
@@ -48,6 +56,7 @@ function initToc(tocInner, headingSelector) {
 
     if (!link) {
       tocLinks.forEach(l => l.setAttribute('data-active', 'false'));
+      syncMobileToc(-1);
       dot.style.opacity = '0';
       indicatorSvg.style.clipPath = 'polygon(0 0, 100% 0, 100% 0, 0 0)';
       return;
@@ -59,6 +68,7 @@ function initToc(tocInner, headingSelector) {
     tocLinks.forEach((l, i) => {
       l.setAttribute('data-active', String(i <= activeIdx));
     });
+    syncMobileToc(activeIdx);
 
     const points = tocLinks.map(el => getItemCenter(el, tocInner));
 
@@ -126,9 +136,9 @@ const DEPTH_OFFSETS = [0, 12, 24, 36];
 function getItemCenter(el, tocInner) {
   const innerRect = tocInner.getBoundingClientRect();
   const elRect = el.getBoundingClientRect();
-  const scrollArea = tocInner.closest('.toc-scroll-area') || tocInner.closest('.toc-scroll-wrapper');
-  const scrollTop = scrollArea ? scrollArea.scrollTop : 0;
-  const y = elRect.top - innerRect.top + scrollTop + elRect.height / 2;
+  // Coordinates are relative to toc-inner's full content box, so scrollTop must NOT be added.
+  // Both elements scroll together; adding scrollTop double-counts it and shifts the dot/path.
+  const y = elRect.top - innerRect.top + elRect.height / 2;
   const depth = parseInt(el.getAttribute('data-depth') || '0', 10);
   const x = DEPTH_OFFSETS[Math.min(depth, DEPTH_OFFSETS.length - 1)] || 0;
   return { x, y };
@@ -204,7 +214,7 @@ function createObserver(headings, tocLinks, findLinkByHeading, updateActiveVisua
         let minDist = Infinity;
         for (const h of headings) {
           const rect = h.getBoundingClientRect();
-          const dist = Math.abs(rect.top - 96);
+          const dist = Math.abs(rect.top - 80);
           if (dist < minDist) {
             minDist = dist;
             closest = h;
@@ -213,7 +223,7 @@ function createObserver(headings, tocLinks, findLinkByHeading, updateActiveVisua
         updateActiveVisuals(findLinkByHeading(closest));
       }
     },
-    { threshold: 0.9, rootMargin: '-96px 0px -60% 0px' }
+    { threshold: 0, rootMargin: '-80px 0px -60% 0px' }
   );
 }
 
@@ -257,7 +267,18 @@ function setupMobilePopover(tocInner) {
 
   const nav = tocInner.querySelector('nav');
   if (nav) {
-    mobileList.appendChild(nav.cloneNode(true));
+    const clone = nav.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    mobileList.appendChild(clone);
+    const sourceLinks = tocInner.querySelectorAll('a');
+    let activeIdx = -1;
+    sourceLinks.forEach((link, i) => {
+      if (link.getAttribute('data-active') === 'true') activeIdx = i;
+    });
+    mobileList.querySelectorAll('a').forEach((link, i) => {
+      link.setAttribute('data-active', String(i === activeIdx));
+    });
   }
 
   trigger.addEventListener('click', () => dialog.showModal());

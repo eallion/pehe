@@ -1,31 +1,11 @@
 hero = true
 
-# hero 风格："pehe" | "dsh" | "video" | "image" | "bing"
-# heroStyle = "bing"
+# hero 风格："pehe" | "image"
+# heroStyle = "pehe"
 
-# hero 媒体格式："mp4" | "dogecloud" | "aliyun" | "tencent" | "image" | "bing"
-# heroStyleFmt = "bing"
-
-# hero 媒体资源地址，对应 heroStyleFmt，支持图片地址，图片 API，视频地址
+# image 风格的背景图地址
 # heroStyleUrl = "https://api.eallion.com/bing?type=image"
 
-# hero 右下角说明信息（支持 HTML。可覆盖 Bing 每日一图自动获取的标题，也可为 video/image/dsh/pehe 等风格提供自定义说明）
-# heroStyleInfo = ""
-
-# 多吉云视频点播配置 (当 heroStyleFmt = "dogecloud" 时)
-# heroStyleDogecloudUserId = 5123 # 多吉云用户 ID
-# heroStyleDogecloudVcode = "c1e7ae0d02223b03" # 多吉云视频 vcode
-
-# 阿里云视频点播配置 (当 heroStyleFmt = "aliyun" 时)
-# heroStyleAliyunVid = "" # 阿里云点播媒体 ID (vid)
-# heroStyleAliyunPlayAuth = "" # 阿里云点播播放凭证 (PlayAuth，可选)
-# heroStyleAliyunLicenseKey = "" # 阿里云 Web 播放器 LicenseKey (可选)
-
-# 腾讯云云点播配置 (当 heroStyleFmt = "tencent" 时)
-# heroStyleTencentAppId = "" # 腾讯云账号 AppID
-# heroStyleTencentFileId = "" # 腾讯云点播媒体 FileID
-# heroStyleTencentPsign = "" # 腾讯云播放器签名 (psign，可选)
-# heroStyleTencentLicenseUrl = "" # 必填：TCPlayer v5.0.0 起强制校验 License，基础版可在视立方控制台免费申请，有效期 1 年，按域名绑定
 # 是否开启返回顶部按钮（带环形阅读进度条）：true | false（默认 true）
 # backToTop = true
 
@@ -64,13 +44,33 @@ safe_hosts = [
 
 not_by_ai = true
 
+# Hero 文案与链接覆盖（可选）
+# 未设置时使用主题 i18n 默认文案；statsLinkUrl / statsFootLinkUrl 留空则不显示对应链接。
+# [heroContent]
+#   eyebrowSuffix = ""
+#   sloganAuthor = ""
+#   primaryCtaText = ""
+#   primaryCtaUrl = ""
+#   secondaryCtaText = ""
+#   secondaryCtaUrl = ""
+#   statsKicker = ""
+#   statsTitle = ""
+#   statsLinkText = ""
+#   statsLinkUrl = ""
+#   statsFootLinkText = ""
+#   statsFootLinkUrl = ""
+#   statArticleLabel = ""
+#   statCategoryLabel = ""
+#   statTagLabel = ""
+#   statWordLabel = ""
+#   featureBadge = ""
+#   featureMoreText = ""
+
 # 是否全站显示作者信息
 showAuthor = false
 
 # 是否在文章元数据区域显示 Markdown 源码链接按钮（需同时在 outputs.page 中启用 MARKDOWN）
 showMarkdown = true
-
-nonbot = "https://nonbot.org/pledged/view/9cefed7c-dc57-4832-84ec-197314fda979"
 
 # Powered_by to set: | hugo | theme | full |
 powered_by = "full"

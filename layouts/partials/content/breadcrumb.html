@@ -1,20 +1,36 @@
-<div id="breadcrumb" class="max-w-7xl mx-auto py-8">
-	<ul class="flex space-x-2 md:space-x-4 text-sm text-zinc-500 dark:text-text-dimmed-secondary">
-		{{- if .Ancestors }}
-			{{- range .Ancestors.Reverse }}
-				<li class="after:content-['❯'] after:ml-2 md:after:ml-4 after:opacity-30 last:after:content-none">
-					<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+{{- if not .IsHome -}}
+<nav id="breadcrumb" aria-label="面包屑" class="w-full py-5 md:py-6">
+	<ol class="flex min-w-0 flex-nowrap items-center gap-x-1.5 text-sm text-zinc-500 dark:text-text-dimmed-secondary">
+		<li class="flex shrink-0 items-center">
+			<a href="{{ "/" | relURL }}" class="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors">
+				<svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+					<polyline points="9 22 9 12 15 12 15 22"></polyline>
+				</svg>
+				<span>首页</span>
+			</a>
+		</li>
+		{{- range .Ancestors.Reverse }}
+			{{- if not .IsHome }}
+				<li class="flex items-center text-zinc-300 dark:text-text-dimmed-tertiary" aria-hidden="true">
+					<svg class="w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+				</li>
+				<li class="shrink-0">
+					{{- $label := .LinkTitle -}}
+					{{- if eq .Section "blog" -}}{{- $label = "博客" -}}
+					{{- else if eq .Section "categories" -}}{{- $label = "分类" -}}
+					{{- else if eq .Section "tags" -}}{{- $label = "标签" -}}
+					{{- end -}}
+					<a href="{{ .RelPermalink }}" class="hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors">{{ $label }}</a>
 				</li>
 			{{- end }}
-		{{- else }}
-			<!-- For pages without ancestors (like about, copyright, etc.) -->
-			<li class="after:content-['❯'] after:ml-2 md:after:ml-4 after:opacity-30">
-				<a href="{{ .Site.BaseURL }}">Home</a>
-			</li>
 		{{- end }}
-		<!-- Always show current page -->
-		<li class="active last:after:content-none">
-			<span>{{ .LinkTitle }}</span>
+		<li class="flex items-center text-zinc-300 dark:text-text-dimmed-tertiary" aria-hidden="true">
+			<svg class="w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
 		</li>
-	</ul>
-</div>
+		<li class="min-w-0 flex-1">
+			<span class="block truncate text-zinc-700 dark:text-text-dimmed-primary" aria-current="page">{{ .LinkTitle }}</span>
+		</li>
+	</ol>
+</nav>
+{{- end -}}

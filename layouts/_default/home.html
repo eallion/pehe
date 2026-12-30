@@ -1,6 +1,6 @@
 {{ define "main" }}
 
-{{- $heroStyle := site.Params.heroStyle | default site.Params.hero_style | default "dsh" -}}
+{{- $heroStyle := site.Params.heroStyle | default site.Params.hero_style | default "pehe" -}}
 
 {{ if .Site.Params.hero }}
 	{{- partial "home/hero.html" . -}}
@@ -8,7 +8,9 @@
 
 {{/* pehe 风格把最新文章放进 hero 首屏，这里不再重复渲染 */}}
 {{ if or (not .Site.Params.hero) (ne $heroStyle "pehe") }}
-	{{- partial "home/feature.html" . -}}
+	<div class="my-14">
+		{{- partial "home/feature.html" . -}}
+	</div>
 {{ end }}
 
 {{- partial "home/section-divider.html" . -}}

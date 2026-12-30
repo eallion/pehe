@@ -17,16 +17,9 @@
 			</div>
 
 			{{ with .Site.Params.slogan }}
-				<div class="group relative w-fit">
-					<p class="font-semibold transition-opacity duration-300 group-hover:opacity-0">
-						{{ . }}
-					</p>
-					{{ with $.Site.Params.slogan_hover }}
-						<p class="font-semibold absolute top-0 left-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-							{{ . }}
-						</p>
-					{{ end }}
-				</div>
+				<p class="font-semibold">
+					{{ . }}
+				</p>
 			{{ end }}
 
 			{{ with .Site.Params.Description }}

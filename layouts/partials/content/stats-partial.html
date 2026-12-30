@@ -30,22 +30,22 @@
 {{- $totalWords := $scratch.Get "total" -}}
 
 {{- /* 输出统计数据 */ -}}
-<div class="flex flex-col items-center justify-center text-center">
-	<div class="text-xs opacity-75 mb-1.5 uppercase tracking-wider">文章</div>
-	<div class="text-xl font-bold">{{ $articleCount }}</div>
+<div class="relative flex flex-col items-center justify-center border-l border-black/8 text-center first:border-l-0 dark:border-border-dimmed-primary">
+	<div class="mb-1 text-2xs uppercase opacity-60">文章</div>
+	<div class="text-xl font-bold leading-tight">{{ $articleCount }}</div>
 </div>
 
-<div class="flex flex-col items-center justify-center text-center">
-	<div class="text-xs opacity-75 mb-1.5 uppercase tracking-wider">分类</div>
-	<div class="text-xl font-bold">{{ $categoryCount }}</div>
+<div class="relative flex flex-col items-center justify-center border-l border-black/8 text-center first:border-l-0 dark:border-border-dimmed-primary">
+	<div class="mb-1 text-2xs uppercase opacity-60">分类</div>
+	<div class="text-xl font-bold leading-tight">{{ $categoryCount }}</div>
 </div>
 
-<div class="flex flex-col items-center justify-center text-center">
-	<div class="text-xs opacity-75 mb-1.5 uppercase tracking-wider">标签</div>
-	<div class="text-xl font-bold">{{ $tagCount }}</div>
+<div class="relative flex flex-col items-center justify-center border-l border-black/8 text-center first:border-l-0 dark:border-border-dimmed-primary">
+	<div class="mb-1 text-2xs uppercase opacity-60">标签</div>
+	<div class="text-xl font-bold leading-tight">{{ $tagCount }}</div>
 </div>
 
-<div class="flex flex-col items-center justify-center text-center">
-	<div class="text-xs opacity-75 mb-1.5 uppercase tracking-wider">字数</div>
-	<div class="text-xl font-bold">{{ div $totalWords 1000 }}k</div>
+<div class="relative flex flex-col items-center justify-center border-l border-black/8 text-center first:border-l-0 dark:border-border-dimmed-primary">
+	<div class="mb-1 text-2xs uppercase opacity-60">字数</div>
+	<div class="text-xl font-bold leading-tight">{{ div $totalWords 1000 }}k</div>
 </div>

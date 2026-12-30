@@ -1,0 +1,19 @@
+{{- $src := .Destination -}}
+{{- $alt := .Text | plainify -}}
+{{- $title := .Title -}}
+{{- $page := .Page -}}
+{{- $isRemote := or (strings.HasPrefix $src "http://") (strings.HasPrefix $src "https://") -}}
+{{- $width := "" -}}
+{{- $height := "" -}}
+{{- if not $isRemote -}}
+  {{- with $page.Resources.GetMatch $src -}}
+    {{- $width = .Width -}}{{- $height = .Height -}}
+  {{- else -}}
+    {{- with resources.Get $src -}}
+      {{- $width = .Width -}}{{- $height = .Height -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<span class="article-image" view-image>
+  <img src="{{ $src | safeURL }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }}{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">
+</span>

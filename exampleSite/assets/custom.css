@@ -107,17 +107,6 @@ html.dark .chroma * {
     background-image: url(/assets/images/not-by-ai/painted-by-human/svg/painted-by-human-not-by-ai-badge-black.svg);
 }
 
-/* 添加 "Non Bot" 徽章 */
-.nonbot {
-    display: block;
-    margin: 0;
-    padding: 0;
-    width: 52px;
-    height: 42px;
-    background-repeat: no-repeat;
-    background-image: url(/assets/images/nonbot/nonbot_pledged_logo.svg);
-}
-
 /* 针对所有在 .timeline 容器内的 h3 元素应用隐藏样式 */
 .timeline h3 {
   /* 目标：视觉隐藏，但在文档流中保留可滚动的位置 */

@@ -112,7 +112,7 @@
 		</div>
 
 		<div class="sticky top-24">
-			<div class="toc-header flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-text-dimmed-secondary mb-3 px-1">
+			<div class="toc-header flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 px-1">
 				<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 5H3"></path><path d="M15 12H3"></path><path d="M17 19H3"></path>
 				</svg>
@@ -147,6 +147,7 @@
 
 			let currentMonthLi = null;
 			let currentMonthUl = null;
+			const usedIds = new Set();
 
 			archiveHeaders.forEach((header, index) => {
 				// Create ID if missing
@@ -156,6 +157,16 @@
 					const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 					header.id = slug || `archive-header-${index}`;
 				}
+
+				// Ensure IDs are unique: same-day posts can otherwise collide and break anchors/scrollspy
+				const baseId = header.id;
+				let uniqueId = baseId;
+				let suffix = 2;
+				while (usedIds.has(uniqueId) || (uniqueId !== baseId && document.getElementById(uniqueId))) {
+					uniqueId = `${baseId}-${suffix++}`;
+				}
+				header.id = uniqueId;
+				usedIds.add(uniqueId);
 
 				const li = document.createElement('li');
 				const a = document.createElement('a');
@@ -195,11 +206,6 @@
 			nav.appendChild(ul);
 			tocContainer.innerHTML = '';
 			tocContainer.appendChild(nav);
-
-			// Clone into mobile dialog
-			if (mobileList) {
-				mobileList.appendChild(nav.cloneNode(true));
-			}
 		}
 
 		// Mobile popover setup

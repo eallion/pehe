@@ -1,19 +1,20 @@
 {{ define "main" }}
+<div class="mx-auto max-w-[1104px]">
 {{- partial "content/breadcrumb.html" . -}}
 
 <div class="pb-14">
 
-	<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+	<div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,42rem)_22.5rem] xl:grid-cols-[minmax(0,42rem)_24rem] gap-8 lg:gap-12">
 
-		<article class="md:col-span-2 prose lg:prose-lg dark:prose-invert">
+		<article class="min-w-0 prose lg:prose-lg dark:prose-invert max-w-none">
 
 			<header class="not-prose mb-14">
 
-				<h1 class="text-4xl font-bold">{{ .Title }}</h1>
+				<h1 class="text-3xl md:text-4xl font-bold leading-tight">{{ .Title }}</h1>
 
 			</header>
 
-			<div id="content" class="prose lg:prose-lg dark:prose-invert">
+			<div id="content" class="prose lg:prose-lg dark:prose-invert max-w-none">
 
 				{{- .Content -}}
 
@@ -21,7 +22,7 @@
 
 		</article>
 
-		<aside class="md:col-span-1 hidden md:block">
+		<aside class="hidden md:block min-w-0 pb-12">
 
 			{{- partial "content/aside.html" . -}}
 
@@ -29,6 +30,7 @@
 
 	</div>
 
+</div>
 </div>
 
 {{ end }}

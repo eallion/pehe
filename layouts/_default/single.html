@@ -1,10 +1,13 @@
 {{ define "main" }}
+{{- $page := . -}}
+
+<div class="mx-auto max-w-[1104px]">
 
 {{- partial "content/breadcrumb.html" . -}}
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+<div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_15rem] lg:grid-cols-[minmax(0,1fr)_22.5rem] gap-8 lg:gap-12 mb-14">
 
-  <article id="article" class="md:col-span-2 prose lg:prose-lg dark:prose-invert">
+  <article id="article" class="min-w-0 prose lg:prose-lg dark:prose-invert max-w-none">
 
     <header class="not-prose">
 
@@ -20,17 +23,17 @@
       <div id="writer" class="flex items-center">
 
         <ul
-          class="flex items-center space-x-2 md:space-x-4 flex-nowrap whitespace-nowrap overflow-x-auto text-sm md:text-lg text-zinc-500 dark:text-text-dimmed-secondary">
+          class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm md:text-base text-zinc-500 dark:text-text-dimmed-secondary">
 
-          <!-- <li class="font-semibold my-2">{{ .Site.Params.Author.name }}</li> -->
+          <!-- <li class="font-semibold">{{ .Site.Params.Author.name }}</li> -->
 
-          <li class="my-2 flex items-center">
+          <li class="flex items-center">
             {{ with .Params.categories }}
             {{ if gt (len .) 0 }}
             {{ $firstCategory := index . 0 }}
             <span class="first-category flex items-center">
               <a href='{{ "categories/" | relLangURL }}{{ $firstCategory | urlize }}' class="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors">
-                {{ partial "icon.html" (dict "name" "folder" "class" "w-4 h-4 md:w-5 md:h-5 fill-current -translate-y-px shrink-0") }}
+                {{ partial "icon.html" (dict "name" "folder" "class" "w-4 h-4 fill-current -translate-y-px shrink-0") }}
                 <span class="leading-none">{{ $firstCategory }}</span>
               </a>
             </span>
@@ -38,13 +41,13 @@
             {{ end }}
           </li>
 
-          <li class="before:content-['•'] before:mr-1 md:before:mr-2 before:opacity-50 my-2 hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors cursor-default">
+          <li class="inline-flex items-center before:content-['•'] before:mr-1 before:opacity-50 hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors cursor-default">
             {{- $dateMachine := .Date | time.Format "2006-01-02T15:04:05-07:00" -}}
             {{- $dateHuman := .Date | time.Format "Jan 2, 2006" -}}
             <time datetime="{{ $dateMachine }}">{{ $dateHuman }}</time>
           </li>
 
-          <li class="before:content-['•'] before:mr-1 md:before:mr-2 before:opacity-50 my-2 hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors cursor-default">
+          <li class="inline-flex items-center before:content-['•'] before:mr-1 before:opacity-50 hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors cursor-default">
             {{ .ReadingTime }} 分钟阅读
           </li>
 
@@ -55,7 +58,7 @@
           {{- $ccUrl = "https://creativecommons.org/publicdomain/zero/1.0/deed.zh-hans" -}}
           {{- $ccText = "CC0 1.0" -}}
           {{- end -}}
-          <li class="inline-flex items-center before:content-['•'] before:mr-1 md:before:mr-2 before:opacity-50 my-2">
+          <li class="inline-flex items-center before:content-['•'] before:mr-1 before:opacity-50">
             <a href="{{ $ccUrl }}" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors">
               {{ $ccText }}
             </a>
@@ -70,9 +73,9 @@
           {{- end -}}
           {{- if $showMarkdown -}}
           {{- with .OutputFormats.Get "markdown" -}}
-          <li class="inline-flex items-center before:content-['•'] before:mr-1 md:before:mr-2 before:opacity-50 my-2">
+          <li class="inline-flex items-center before:content-['•'] before:mr-1 before:opacity-50">
             <a href="{{ .Permalink }}" target="_blank" rel="noopener noreferrer" title="Markdown" class="group inline-flex items-center hover:text-zinc-900 dark:hover:text-text-dimmed-primary transition-colors">
-              <svg class="inline-block w-5 h-5 mr-1 shrink-0 fill-current opacity-70 group-hover:opacity-100 transition-opacity" xmlns="http://www.w3.org/2000/svg"
+              <svg class="inline-block w-4 h-4 mr-1 shrink-0 fill-current opacity-70 group-hover:opacity-100 transition-opacity" xmlns="http://www.w3.org/2000/svg"
                 width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor"
                   d="M22.27 19.385H1.73A1.73 1.73 0 0 1 0 17.655V6.345a1.73 1.73 0 0 1 1.73-1.73h20.54A1.73 1.73 0 0 1 24 6.345v11.31a1.73 1.73 0 0 1-1.73 1.73M5.769 15.923v-4.5l2.308 2.885l2.308-2.885v4.5h2.307V8.077h-2.307l-2.308 2.885l-2.308-2.885H3.462v7.846zm14.769-3.923h-2.307V8.077h-2.308v3.923H13.615l3.462 3.923z" />
@@ -93,21 +96,21 @@
       {{- $imgUrl := "" }}
       {{- $isLocal := false }}
 
-      {{- if .Params.image }}
-      {{- if (strings.HasPrefix .Params.image "http") }}
-      {{- $imgUrl = .Params.image }}
+      {{- if $page.Params.image }}
+      {{- if (strings.HasPrefix $page.Params.image "http") }}
+      {{- $imgUrl = $page.Params.image }}
       {{- else }}
       {{- $isLocal = true }}
       {{- end }}
       {{- else }}
-      {{- $imgUrl = .Site.Params.defaultFeature }}
+      {{- $imgUrl = $page.Site.Params.defaultFeature }}
       {{- end }}
 
       {{- if $isLocal }}
-      {{- with $image := resources.Get .Params.image }}
+      {{- with $image := resources.Get $page.Params.image }}
       {{- $image := $image.Resize "750x" }}
-      <img class="rounded-lg" src="{{ $image.RelPermalink }}" alt="{{ .Title }}" width="{{ $image.Width }}"
-        height="{{ $image.Height }}" style="width: 100%; height: 100%; object-fit: cover;">
+      <img class="rounded-lg" src="{{ $image.RelPermalink }}" alt="{{ $page.Title }}" width="{{ $image.Width }}"
+        height="{{ $image.Height }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
       {{- end }}
       {{- else }}
       {{- /* 远程 CDN 图片：使用 <picture>，并通过 site.Params.StyleName 拼接风格与格式（如 `!hugo.avif` / `!hugo.webp`） */}}
@@ -129,56 +132,60 @@
         <picture class="w-full h-full block">
           {{- /* 优先使用主格式（例如 avif） */}}
           {{- if and (ne $imgUrl "") (ne $style "") }}
-          <source srcset="{{ printf " %s%s%s" $imgUrl site.Params.StyleName.delimiter $style }}"
+          <source srcset="{{ printf "%s%s%s" $imgUrl site.Params.StyleName.delimiter $style }}"
             type="image/{{ $format }}">
           {{- end }}
 
           {{- /* 次选备用格式（例如 webp） */}}
           {{- if and (ne $imgUrl "") (ne $altStyle "") }}
-          <source srcset="{{ printf " %s%s%s" $imgUrl site.Params.StyleName.delimiter $altStyle }}"
+          <source srcset="{{ printf "%s%s%s" $imgUrl site.Params.StyleName.delimiter $altStyle }}"
             type="image/{{ $altFormat }}">
           {{- end }}
 
           {{- /* 最后回退顺序：原始 URL（不带 style 后缀） -> defaultFeature */}}
           {{- $fallback := $imgUrl -}}
           {{- if eq $fallback "" }}
-          {{- $fallback = .Site.Params.defaultFeature -}}
+          {{- $fallback = $page.Site.Params.defaultFeature -}}
           {{- end }}
-          <img class="rounded-lg object-cover" src="{{ $fallback }}" alt="{{ .Title }}"
+          <img class="rounded-lg object-cover" src="{{ $fallback }}" alt="{{ $page.Title }}"
             loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
         </picture>
         {{- end }}
 
-        {{- if (isset .Params "caption") }}
-        <figcaption class="text-center italic text-xs">{{ .Params.caption }}</figcaption>
+        {{- if (isset $page.Params "caption") }}
+        <figcaption class="text-center italic text-xs">{{ $page.Params.caption }}</figcaption>
         {{- end }}
 
         {{- /* 计算文章作者 id（优先使用 frontmatter.author(s)，否则使用站点默认 Author.id） */}}
         {{- $authorID := "" -}}
-        {{- if .Params.authors -}}
-        {{- if gt (len .Params.authors) 0 -}}
-        {{- $authorID = index .Params.authors 0 -}}
+        {{- if $page.Params.authors -}}
+        {{- if gt (len $page.Params.authors) 0 -}}
+        {{- $authorID = index $page.Params.authors 0 -}}
         {{- end -}}
-        {{- else if .Params.author -}}
-        {{- $authorID = .Params.author -}}
-        {{- else if .Site.Params.Author.id -}}
-        {{- $authorID = .Site.Params.Author.id -}}
-        {{- else if .Site.Params.author.id -}}
-        {{- $authorID = .Site.Params.author.id -}}
+        {{- else if $page.Params.author -}}
+        {{- $authorID = $page.Params.author -}}
+        {{- else if $page.Site.Params.Author.id -}}
+        {{- $authorID = $page.Site.Params.Author.id -}}
+        {{- else if $page.Site.Params.author.id -}}
+        {{- $authorID = $page.Site.Params.author.id -}}
         {{- end -}}
 
-        {{- /* 覆盖层：在图片上居中显示标题与作者 id */}}
-        <div
-          class="absolute inset-0 z-20 bg-black/40 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0)_70%)] group-hover:bg-black/50 transition-colors duration-500 pointer-events-none">
-        </div>
-        <div
-          class="absolute inset-0 z-30 flex flex-col items-center justify-center text-center p-6 pointer-events-none not-prose">
-          <div class="w-full text-white font-bold leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.6),0_2px_12px_rgba(0,0,0,0.5)]">{{- partial "title.html" . -}}</div>
-          {{- if ne $authorID "" }}
-          <div class="mt-4 text-white/90 text-sm md:text-base font-medium [text-shadow:0_1px_2px_rgba(0,0,0,0.6),0_2px_12px_rgba(0,0,0,0.5)]">
-            @{{ $authorID }}
+        {{- /* 覆盖层：在图片上渲染标题、站点名与作者，模拟 OG 卡片 */}}
+        <div class="article-og absolute inset-0 z-20 pointer-events-none">
+          <div class="article-og-scrim absolute inset-0"></div>
+          <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-500"></div>
+          <div class="relative z-10 flex h-full w-full flex-col items-center justify-center px-5 py-6 md:px-8 md:py-8 text-center not-prose">
+            <div class="article-og-title w-full text-white font-bold leading-tight">{{- partial "title.html" $page -}}</div>
+            <div class="article-og-meta mt-2.5 md:mt-3.5 flex flex-col items-center gap-1.5 md:gap-2 text-white">
+              <div class="text-[0.8125rem] md:text-sm font-semibold tracking-wide text-white/95">{{ $page.Site.Title }}</div>
+              {{- if ne $authorID "" }}
+              <div class="inline-flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-white/90">
+                <img src="{{ $page.Site.Params.Author.avatar | default $page.Site.Params.logo }}" alt="" width="24" height="24" class="w-5 h-5 md:w-6 md:h-6 rounded-full object-cover ring-1 ring-white/30" loading="lazy" decoding="async">
+                <span>@{{ $authorID }}</span>
+              </div>
+              {{- end }}
+            </div>
           </div>
-          {{- end }}
         </div>
     </figure>
 
@@ -223,11 +230,13 @@
   </article>
 
   <!-- Aside -->
-  <aside class="md:col-span-1 hidden md:block pb-12">
+  <aside class="hidden md:block min-w-0 pb-12">
 
     {{- partial "content/aside.html" . -}}
 
   </aside>
+
+</div>
 
 </div>
 
@@ -251,4 +260,17 @@
   {{- end -}}
   {{- end -}}
 </div>
+
+{{- if strings.Contains .Content "<img" -}}
+  {{- with resources.Get "js/view-image.min.js" | fingerprint -}}
+  <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+  {{- end -}}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.ViewImage) {
+        window.ViewImage.init('#content > .article-image img');
+      }
+    });
+  </script>
+{{- end -}}
 {{ end }}

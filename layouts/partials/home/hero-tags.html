@@ -8,14 +8,21 @@
 {{- $groupStyles := site.Params.heroTagGroupStyles | default (slice) -}}
 {{- $hash := site.Params.heroTagHash | default false -}}
 {{- with $tagGroups }}
-<div class="ds-hero-tags{{ if $hash }} has-hash{{ end }}" data-hero-tags="{{ $style }}">
+<div class="ds-hero-tags flex min-w-0 flex-col gap-3{{ if $hash }} has-hash{{ end }}" data-hero-tags="{{ $style }}">
   {{ range $i, $group := . }}
   {{- if eq $i 1 }}{{ continue }}{{ end -}}
   {{- $groupStyle := $style -}}
   {{- if lt $i (len $groupStyles) }}{{ $groupStyle = index $groupStyles $i }}{{ end -}}
-  <div class="ds-hero-tag-group" data-hero-tags="{{ $groupStyle }}">
-    {{ range $group }}<span class="ds-keyword-chip">{{ . }}</span>{{ end }}
+  {{- $isCaps := eq $groupStyle "caps" -}}
+  {{- if $isCaps }}
+  <div class="ds-hero-tag-group flex flex-wrap items-center gap-0 font-semibold leading-loose text-ink-muted dark:text-text-dimmed-secondary {{ if eq $i 0 }}text-xs normal-case tracking-wide{{ else }}text-2xs uppercase tracking-widest{{ end }}" data-hero-tags="{{ $groupStyle }}">
+    {{- range $j, $kw := $group }}{{ if $j }}<span class="{{ if eq $i 0 }}mx-1.25{{ else }}mx-2.25{{ end }} opacity-30" aria-hidden="true">·</span>{{ end }}<span class="ds-keyword-chip inline-flex items-center border-0 bg-transparent p-0 transition duration-400 hover:text-ink dark:hover:text-text-dimmed-primary">{{ if $hash }}<span class="text-ink-muted opacity-90 dark:text-text-dimmed-secondary">#</span>{{ end }}{{ $kw }}</span>{{ end }}
   </div>
+  {{- else }}
+  <div class="ds-hero-tag-group flex flex-wrap gap-1.75 text-ink-muted dark:text-text-dimmed-secondary" data-hero-tags="{{ $groupStyle }}">
+    {{- range $group }}<span class="ds-keyword-chip inline-flex items-center gap-1 rounded-full border border-black/8 bg-black/2 px-2.75 py-1.25 text-sm leading-tight text-ink-muted transition duration-400 hover:-translate-y-px hover:border-black/25 hover:bg-black/5 hover:text-ink dark:hover:border-white/25 dark:hover:bg-white/8 dark:border-white/10 dark:bg-white/5 dark:text-text-dimmed-secondary dark:hover:text-text-dimmed-primary">{{ if $hash }}<span class="text-ink-muted opacity-90 dark:text-text-dimmed-secondary">#</span>{{ end }}{{ . }}</span>{{ end }}
+  </div>
+  {{- end }}
   {{ end }}
 </div>
 {{ end }}

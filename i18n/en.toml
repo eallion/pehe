@@ -1,0 +1,35 @@
+[hero_primary_cta]
+other = "Browse Posts"
+
+[hero_secondary_cta]
+other = "RSS Feed"
+
+[hero_stats_kicker]
+other = "Blog Overview"
+
+[hero_stats_title]
+other = "Site Statistics"
+
+[hero_stats_link]
+other = "View Details"
+
+[hero_stats_about]
+other = "About"
+
+[hero_stat_articles]
+other = "Posts"
+
+[hero_stat_categories]
+other = "Categories"
+
+[hero_stat_tags]
+other = "Tags"
+
+[hero_stat_words]
+other = "Words"
+
+[feature_latest]
+other = "LATEST"
+
+[feature_read_more]
+other = "Read More"

@@ -32,7 +32,7 @@
     transition: bottom 0.25s ease-out;
   }
   /* 移动端视口下若页面存在文章目录按钮（#toc-mobile-trigger），自动向上移位避让堆叠 */
-  @media (max-width: 1023px) {
+  @media (max-width: 767px) {
     body:has(#toc-mobile-trigger) .ds-btt-wrapper {
       bottom: 76px;
     }
@@ -94,7 +94,7 @@
 
   // 移动端避让目录按钮（兼容不支持 :has 的低版本浏览器）
   function checkMobileToc() {
-    if (wrapper && window.innerWidth < 1024 && document.getElementById('toc-mobile-trigger')) {
+    if (wrapper && window.innerWidth < 768 && document.getElementById('toc-mobile-trigger')) {
       wrapper.style.bottom = '76px';
     } else if (wrapper) {
       wrapper.style.bottom = '';
