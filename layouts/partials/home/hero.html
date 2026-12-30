@@ -54,7 +54,7 @@
 {{- end -}}
 {{- $totalWords := $scratch.Get "total" -}}
 
-<section class="ds-hero-root relative left-1/2 -mt-20 box-border flex min-h-svh w-screen max-w-none -translate-x-1/2 flex-col items-center justify-center overflow-hidden md:-mt-24 {{ if $isPehe }}ds-hero-pehe bg-white text-ink dark:bg-bg-dimmed-primary dark:text-text-dimmed-primary md:h-auto{{ else }}bg-neutral-950 text-white md:h-svh{{ end }}"{{ if $isPehe }} data-hero-bg="{{ $heroBg }}" style="--ds-hero-dot-gap: {{ $dotGap }}px {{ $dotGap }}px;"{{ end }}>
+<section class="ds-hero-root relative left-1/2 -mt-20 box-border flex min-h-svh w-screen max-w-none -translate-x-1/2 flex-col items-center justify-center overflow-hidden md:-mt-24 md:justify-start {{ if $isPehe }}ds-hero-pehe bg-white text-ink dark:bg-bg-dimmed-primary dark:text-text-dimmed-primary md:h-auto{{ else }}bg-neutral-950 text-white md:h-svh{{ end }}"{{ if $isPehe }} data-hero-bg="{{ $heroBg }}" style="--ds-hero-dot-gap: {{ $dotGap }}px {{ $dotGap }}px;"{{ end }}>
   {{- partial (printf "home/hero-%s.html" $heroStyle) . -}}
 
   <div class="ds-hero-content relative z-10 mx-auto flex flex-col justify-between {{ if $isPehe }}w-full max-w-7xl gap-14 px-4 pb-12 pt-36 max-md:min-h-svh md:gap-12 md:px-6 md:pb-16 md:pt-0 lg:gap-16 lg:px-8 lg:pb-20{{ else }}w-full max-w-6xl px-6 pb-6 pt-20 sm:pb-8 sm:pt-24 max-md:min-h-svh md:absolute md:left-1/2 md:top-2/5 md:grid md:-translate-x-1/2 md:-translate-y-1/2 md:grid-cols-5 md:items-start md:pb-0 md:pt-0 2xl:max-w-7xl{{ end }}">
@@ -230,8 +230,37 @@
         const h = header.offsetHeight || 89;
         document.documentElement.style.setProperty('--ds-header-h', h + 'px');
       };
-      updateHeaderHeight();
-      window.addEventListener('resize', updateHeaderHeight);
+      const feature = document.querySelector('.ds-hero-feature');
+
+      const updateFeaturePeek = () => {
+        if (!feature) return;
+        feature.style.marginTop = '';
+        if (!window.matchMedia('(min-width: 48rem)').matches) return;
+        const card = feature.querySelector('.ds-hero-feature-card') || feature;
+        const height = card.getBoundingClientRect().height;
+        if (!height) return;
+        const transform = getComputedStyle(feature).transform;
+        const translateY = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m42 : 0;
+        const naturalTop = feature.getBoundingClientRect().top - translateY;
+        const tallViewport = window.matchMedia('(min-height: 1200px)').matches;
+        const desiredTop = tallViewport ? window.innerHeight - height / 2 : window.innerHeight;
+        const delta = Math.round(desiredTop - naturalTop);
+        if (delta !== 0) feature.style.marginTop = delta + 'px';
+      };
+
+      const updateLayoutMetrics = () => {
+        updateHeaderHeight();
+        requestAnimationFrame(updateFeaturePeek);
+      };
+      updateLayoutMetrics();
+      window.addEventListener('resize', updateLayoutMetrics);
+      window.addEventListener('load', updateLayoutMetrics);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateFeaturePeek);
+      }
+      if (feature && 'ResizeObserver' in window) {
+        new ResizeObserver(updateFeaturePeek).observe(feature);
+      }
 
       let ticking = false;
       const updateScrollEffects = () => {

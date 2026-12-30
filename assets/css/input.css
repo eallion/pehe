@@ -118,6 +118,7 @@
 
 @utility ds-hero-top-golden {
   @media (width >= 48rem) {
+    /* Center content at 38.2% of the real viewport height. */
     min-height: 76.4svh;
   }
 }
