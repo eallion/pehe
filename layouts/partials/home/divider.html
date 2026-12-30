@@ -1,0 +1,11 @@
+{{- $class := .class | default "pointer-events-none flex h-28 w-full flex-col items-center justify-center md:h-32 lg:h-36" -}}
+<div class="{{ $class }} animate-divider-breathe" aria-hidden="true">
+  <div class="ds-divider-row flex w-full items-center justify-center gap-4">
+    <span class="h-px flex-1 origin-right bg-linear-to-r from-transparent to-zinc-900/35 dark:to-white/35 animate-divider-left"></span>
+    <span class="h-1 w-1 shrink-0 rounded-full bg-zinc-900/45 dark:bg-white/45 animate-hero-enter-4"></span>
+    <span class="h-px flex-1 origin-left bg-linear-to-l from-transparent to-zinc-900/35 dark:to-white/35 animate-divider-right"></span>
+  </div>
+  {{- if .indicator }}
+  <svg class="ds-divider-chevron mt-1.5 h-3.5 w-3.5 shrink-0 text-zinc-900/55 dark:text-white/55 animate-divider-nudge" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  {{- end }}
+</div>

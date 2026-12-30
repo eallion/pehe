@@ -94,6 +94,10 @@
   --animate-hero-enter-2: ds-hero-enter 0.7s ease-out 0.3s backwards;
   --animate-hero-enter-3: ds-hero-enter 0.9s ease-out 0.4s backwards;
   --animate-hero-enter-4: ds-hero-enter 0.9s ease-out 0.55s backwards;
+  --animate-divider-left: ds-divider-left 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.5s backwards;
+  --animate-divider-right: ds-divider-right 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.5s backwards;
+  --animate-divider-breathe: ds-divider-breathe 5s ease-in-out infinite;
+  --animate-divider-nudge: ds-divider-nudge 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   --animate-caret-blink: ds-caret-blink 0.9s steps(1) infinite;
 
   /* Background pattern tiles (article banner cover dots, hero soft grid) */
@@ -134,6 +138,54 @@
     opacity: 1;
     transform: translateY(0);
     filter: blur(0);
+  }
+}
+
+@keyframes ds-divider-left {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ds-divider-right {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ds-divider-nudge {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes ds-divider-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
   }
 }
 

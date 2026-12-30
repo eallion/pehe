@@ -147,6 +147,10 @@
     --animate-hero-enter-2: ds-hero-enter 0.7s ease-out 0.3s backwards;
     --animate-hero-enter-3: ds-hero-enter 0.9s ease-out 0.4s backwards;
     --animate-hero-enter-4: ds-hero-enter 0.9s ease-out 0.55s backwards;
+    --animate-divider-left: ds-divider-left 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.5s backwards;
+    --animate-divider-right: ds-divider-right 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.5s backwards;
+    --animate-divider-breathe: ds-divider-breathe 5s ease-in-out infinite;
+    --animate-divider-nudge: ds-divider-nudge 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     --animate-caret-blink: ds-caret-blink 0.9s steps(1) infinite;
     --banner-dot-gap: 11px 11px;
     --hero-grid-gap: 64px 64px;
@@ -1522,6 +1526,12 @@
   .basis-2\/3 {
     flex-basis: calc(2 / 3 * 100%);
   }
+  .origin-left {
+    transform-origin: 0;
+  }
+  .origin-right {
+    transform-origin: 100%;
+  }
   .-translate-x-1\/2 {
     --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
     translate: var(--tw-translate-x) var(--tw-translate-y);
@@ -1576,6 +1586,18 @@
   }
   .animate-caret-blink {
     animation: var(--animate-caret-blink);
+  }
+  .animate-divider-breathe {
+    animation: var(--animate-divider-breathe);
+  }
+  .animate-divider-left {
+    animation: var(--animate-divider-left);
+  }
+  .animate-divider-nudge {
+    animation: var(--animate-divider-nudge);
+  }
+  .animate-divider-right {
+    animation: var(--animate-divider-right);
   }
   .animate-hero-enter {
     animation: var(--animate-hero-enter);
@@ -2220,6 +2242,12 @@
   .bg-zinc-900 {
     background-color: var(--color-zinc-900);
   }
+  .bg-zinc-900\/45 {
+    background-color: color-mix(in srgb, oklch(21% 0.006 285.885) 45%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-zinc-900) 45%, transparent);
+    }
+  }
   .bg-linear-135 {
     --tw-gradient-position: 135deg;
     @supports (background-image: linear-gradient(in lab, red, red)) {
@@ -2238,6 +2266,13 @@
     --tw-gradient-position: to bottom right;
     @supports (background-image: linear-gradient(in lab, red, red)) {
       --tw-gradient-position: to bottom right in oklab;
+    }
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .bg-linear-to-l {
+    --tw-gradient-position: to left;
+    @supports (background-image: linear-gradient(in lab, red, red)) {
+      --tw-gradient-position: to left in oklab;
     }
     background-image: linear-gradient(var(--tw-gradient-stops));
   }
@@ -2453,6 +2488,13 @@
   }
   .to-zinc-600 {
     --tw-gradient-to: var(--color-zinc-600);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-zinc-900\/35 {
+    --tw-gradient-to: color-mix(in srgb, oklch(21% 0.006 285.885) 35%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-to: color-mix(in oklab, var(--color-zinc-900) 35%, transparent);
+    }
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
   .to-5\% {
@@ -3006,6 +3048,18 @@
   }
   .text-zinc-900 {
     color: var(--color-zinc-900);
+  }
+  .text-zinc-900\/40 {
+    color: color-mix(in srgb, oklch(21% 0.006 285.885) 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-zinc-900) 40%, transparent);
+    }
+  }
+  .text-zinc-900\/55 {
+    color: color-mix(in srgb, oklch(21% 0.006 285.885) 55%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-zinc-900) 55%, transparent);
+    }
   }
   .capitalize {
     text-transform: capitalize;
@@ -3682,6 +3736,12 @@
     }
   }
   @media (width < 48rem) {
+    .max-md\:-my-7 {
+      margin-block: calc(var(--spacing) * -7);
+    }
+    .max-md\:-my-9 {
+      margin-block: calc(var(--spacing) * -9);
+    }
     .max-md\:mb-4 {
       margin-bottom: calc(var(--spacing) * 4);
     }
@@ -3877,6 +3937,9 @@
     }
     .md\:w-8 {
       width: calc(var(--spacing) * 8);
+    }
+    .md\:w-20 {
+      width: calc(var(--spacing) * 20);
     }
     .md\:w-full {
       width: 100%;
@@ -4593,6 +4656,12 @@
       background-color: color-mix(in oklab, var(--color-white) 5%, transparent);
     }
   }
+  .dark\:bg-white\/45:where(.dark, .dark *) {
+    background-color: color-mix(in srgb, #fff 45%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 45%, transparent);
+    }
+  }
   .dark\:bg-zinc-100:where(.dark, .dark *) {
     background-color: var(--color-zinc-100);
   }
@@ -4693,6 +4762,13 @@
     }
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
+  .dark\:to-white\/35:where(.dark, .dark *) {
+    --tw-gradient-to: color-mix(in srgb, #fff 35%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-to: color-mix(in oklab, var(--color-white) 35%, transparent);
+    }
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
   .dark\:text-\[\#adbac7\]:where(.dark, .dark *) {
     color: #adbac7;
   }
@@ -4760,6 +4836,18 @@
     color: color-mix(in srgb, #fff 25%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--color-white) 25%, transparent);
+    }
+  }
+  .dark\:text-white\/40:where(.dark, .dark *) {
+    color: color-mix(in srgb, #fff 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-white) 40%, transparent);
+    }
+  }
+  .dark\:text-white\/55:where(.dark, .dark *) {
+    color: color-mix(in srgb, #fff 55%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-white) 55%, transparent);
     }
   }
   .dark\:text-zinc-100:where(.dark, .dark *) {
@@ -6603,6 +6691,44 @@ html.dark .chroma, html.dark .chroma * {
     opacity: 1;
     transform: translateY(0);
     filter: blur(0);
+  }
+}
+@keyframes ds-divider-left {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes ds-divider-right {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes ds-divider-nudge {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+@keyframes ds-divider-breathe {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
   }
 }
 @keyframes ds-caret-blink {

@@ -205,6 +205,7 @@
     </div>
 
     {{- if $isPehe }}
+    {{- partial "home/divider.html" (dict "class" "ds-hero-divider pointer-events-none flex w-full flex-col items-center justify-center max-md:-my-9" "indicator" true) -}}
     <!-- pehe 默认 hero：最新文章卡片作为首屏下半部分 -->
     <div class="ds-hero-feature ds-hero-enter order-4 w-full min-w-0 animate-hero-enter-4">
       {{- partial "home/feature.html" . -}}
@@ -231,20 +232,40 @@
         document.documentElement.style.setProperty('--ds-header-h', h + 'px');
       };
       const feature = document.querySelector('.ds-hero-feature');
+      const divider = document.querySelector('.ds-hero-divider');
+      const heroTop = document.querySelector('.ds-hero-top');
 
       const updateFeaturePeek = () => {
         if (!feature) return;
         feature.style.marginTop = '';
+        if (divider) divider.style.marginTop = '';
+        if (heroTop) heroTop.style.minHeight = '';
         if (!window.matchMedia('(min-width: 48rem)').matches) return;
         const card = feature.querySelector('.ds-hero-feature-card') || feature;
         const height = card.getBoundingClientRect().height;
         if (!height) return;
+        const tallViewport = window.matchMedia('(min-height: 1200px)').matches;
+        const headerH = header ? header.offsetHeight : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-header-h')) || 0);
+        if (heroTop) {
+          const latestVisible = tallViewport ? height / 2 : 0;
+          const usable = Math.max(0, window.innerHeight - headerH - latestVisible);
+          const centerY = headerH + usable * 0.382;
+          heroTop.style.minHeight = Math.round(centerY * 2) + 'px';
+        }
+        const desiredTop = tallViewport ? window.innerHeight - height / 2 : window.innerHeight;
+        if (divider && heroTop) {
+          const topBottom = heroTop.getBoundingClientRect().bottom;
+          const dividerRow = divider.querySelector('.ds-divider-row') || divider;
+          const dividerRect = dividerRow.getBoundingClientRect();
+          const currentCenter = dividerRect.top + dividerRect.height / 2;
+          const targetCenter = (topBottom + desiredTop) / 2;
+          const shift = Math.round(targetCenter - currentCenter);
+          if (shift !== 0) divider.style.marginTop = shift + 'px';
+        }
         const transform = getComputedStyle(feature).transform;
         const translateY = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m42 : 0;
-        const naturalTop = feature.getBoundingClientRect().top - translateY;
-        const tallViewport = window.matchMedia('(min-height: 1200px)').matches;
-        const desiredTop = tallViewport ? window.innerHeight - height / 2 : window.innerHeight;
-        const delta = Math.round(desiredTop - naturalTop);
+        const adjustedNaturalTop = feature.getBoundingClientRect().top - translateY;
+        const delta = Math.round(desiredTop - adjustedNaturalTop);
         if (delta !== 0) feature.style.marginTop = delta + 'px';
       };
 
