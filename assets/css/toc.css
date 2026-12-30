@@ -44,6 +44,7 @@ html.dark {
    ============================================ */
 .toc-inner {
   position: relative;
+  margin-left: 8px;
   padding: 2px 0 2px 12px;
 }
 
@@ -157,19 +158,27 @@ html.dark .toc-dot {
    Depth indentation
    ============================================ */
 .toc-inner a[data-depth="0"] {
-  padding-left: 4px;
+  padding-left: 8px;
 }
 
 .toc-inner a[data-depth="1"] {
-  padding-left: 20px;
+  padding-left: 24px;
 }
 
 .toc-inner a[data-depth="2"] {
-  padding-left: 36px;
+  padding-left: 40px;
 }
 
 .toc-inner a[data-depth="3"] {
-  padding-left: 52px;
+  padding-left: 56px;
+}
+
+.toc-inner a[data-depth="4"] {
+  padding-left: 72px;
+}
+
+.toc-inner a[data-depth="5"] {
+  padding-left: 88px;
 }
 
 /* ============================================
@@ -378,19 +387,27 @@ html.dark .toc-mobile-list a[data-active="true"] {
 }
 
 .toc-mobile-list a[data-depth="0"] {
-  padding-left: 12px;
+  padding-left: 16px;
 }
 
 .toc-mobile-list a[data-depth="1"] {
-  padding-left: 28px;
+  padding-left: 32px;
 }
 
 .toc-mobile-list a[data-depth="2"] {
-  padding-left: 44px;
+  padding-left: 48px;
 }
 
 .toc-mobile-list a[data-depth="3"] {
-  padding-left: 60px;
+  padding-left: 64px;
+}
+
+.toc-mobile-list a[data-depth="4"] {
+  padding-left: 80px;
+}
+
+.toc-mobile-list a[data-depth="5"] {
+  padding-left: 96px;
 }
 
 /* ============================================

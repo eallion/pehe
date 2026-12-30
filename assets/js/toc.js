@@ -131,7 +131,7 @@ function matchHref(link, targetId) {
   }
 }
 
-const DEPTH_OFFSETS = [0, 12, 24, 36];
+const DEPTH_OFFSETS = [0, 12, 24, 36, 48, 60];
 
 function getItemCenter(el, tocInner) {
   const innerRect = tocInner.getBoundingClientRect();
