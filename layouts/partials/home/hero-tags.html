@@ -1,0 +1,21 @@
+{{- $tagGroups := site.Params.heroTagGroups -}}
+{{- if not $tagGroups -}}
+  {{- with site.Params.keywords -}}
+    {{- $tagGroups = slice . -}}
+  {{- end -}}
+{{- end -}}
+{{- $style := site.Params.heroTagsStyle | default "pills" -}}
+{{- $groupStyles := site.Params.heroTagGroupStyles | default (slice) -}}
+{{- $hash := site.Params.heroTagHash | default false -}}
+{{- with $tagGroups }}
+<div class="ds-hero-tags{{ if $hash }} has-hash{{ end }}" data-hero-tags="{{ $style }}">
+  {{ range $i, $group := . }}
+  {{- if eq $i 1 }}{{ continue }}{{ end -}}
+  {{- $groupStyle := $style -}}
+  {{- if lt $i (len $groupStyles) }}{{ $groupStyle = index $groupStyles $i }}{{ end -}}
+  <div class="ds-hero-tag-group" data-hero-tags="{{ $groupStyle }}">
+    {{ range $group }}<span class="ds-keyword-chip">{{ . }}</span>{{ end }}
+  </div>
+  {{ end }}
+</div>
+{{ end }}

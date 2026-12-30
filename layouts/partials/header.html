@@ -1,51 +1,38 @@
-<div id="ds-header-bar" class="ds-header-bar pointer-events-auto flex items-center justify-between">
-  <!-- Left: Mobile menu toggle + Logo + Title + Badge -->
-  <div class="flex items-center gap-3">
-    <button type="button"
-      class="h-9 px-2.5 lg:px-0 lg:w-9 lg:h-9 flex items-center justify-center gap-1.5 lg:gap-0 rounded-full group ds-nav-btn toggle-button shrink-0 aspect-auto lg:aspect-square"
-      data-target="menu-bar" aria-label="menu">
-      {{ partial "icon.html" (dict "name" "menu" "class" "h-5 w-5 lg:hidden text-current shrink-0") }}
+<div id="ds-header-bar" class="ds-header-bar pointer-events-auto">
+  <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+    <button type="button" class="ds-nav-btn ds-menu-btn toggle-button" data-target="menu-bar" aria-label="菜单"
+      aria-controls="menu-bar">
+      {{ partial "icon.html" (dict "name" "menu" "class" "h-5 w-5 text-current shrink-0") }}
+    </button>
+    <a href="/" class="ds-header-brand" aria-label="{{ .Site.Title }}">
       {{ with .Site.Params.logo }}
-      <span
-        class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 overflow-hidden aspect-square">
-        <img src="{{ . }}" class="w-full h-full rounded-full block object-cover aspect-square" alt="logo" width="32"
-          height="32" loading="lazy">
+      <span class="ds-header-logo">
+        <img src="{{ . }}" alt="logo" width="28" height="28" loading="lazy">
       </span>
       {{ else }}
-      <span
-        class="w-7 h-7 bg-blue-500 fill-white rounded-full flex items-center justify-center shrink-0 aspect-square">
-        {{ partial "icon.html" (dict "name" "logo-fallback" "class" "group-hover:animate-spin bi bi-egg-fried fill-white h-4 w-4") }}
+      <span class="ds-header-logo ds-header-logo-fallback">
+        {{ partial "icon.html" (dict "name" "logo-fallback" "class" "h-4 w-4 fill-white") }}
       </span>
       {{ end }}
-    </button>
-    <div class="flex items-center gap-2">
-      <a href="/" target="_self"
-        class="flex items-center text-current font-medium text-base tracking-tight hover:opacity-90 transition-opacity select-none"
-        alt="{{ .Site.Title }}" aria-label="Home">
-        {{- with .Site.Params.svg_title -}}
-        {{- partial "icon.html" (dict "name" . "class" "h-6 text-current") -}}
-        {{- else -}}
-        <span class="ds-logo-text font-semibold">{{- .Site.Title -}}</span>
-        {{- end -}}
-      </a>
-      <a href="/blog/" class="ds-header-badge hidden md:inline-flex items-center" aria-label="Blog">
-        <span class="ds-header-badge-inner">BLOG</span>
-      </a>
-    </div>
+      {{- with .Site.Params.svg_title -}}
+      {{- partial "icon.html" (dict "name" . "class" "h-6 text-current") -}}
+      {{- else -}}
+      <span class="ds-logo-text">{{- .Site.Title -}}</span>
+      {{- end -}}
+    </a>
+    <a href="/blog/" class="ds-header-badge" aria-label="Blog">BLOG</a>
   </div>
 
-  <!-- Right: Menu + Search + Theme Toggle -->
-  <div class="flex items-center gap-2">
+  <div class="flex items-center gap-1.5 sm:gap-2">
     {{- partial "menu.html" (dict "menuID" "main" "page" .) -}}
 
-    <!-- Search Button -->
     {{- $showSearchIcon := true -}}
     {{- if or (eq site.Params.headerSearchIcon false) (eq site.Params.header_search_icon false) (eq site.Params.searchIcon false) (eq site.Params.search_icon false) -}}
       {{- $showSearchIcon = false -}}
     {{- end -}}
     {{- if and $showSearchIcon site.SearchClient -}}
-    <button type="button" class="ds-nav-btn w-9 h-9" data-target="search-bar" aria-label="search">
-      <svg width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
+    <button type="button" class="ds-nav-btn" data-target="search-bar" aria-label="搜索">
+      <svg width="17" height="17" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
         <path id="path1" class="transition-all ease-linear"
           d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z">
         </path>
@@ -56,17 +43,17 @@
     </button>
     {{- end -}}
 
-    <!-- Dark Mode Toggle Button -->
-    <button type="button" id="theme-toggle" aria-label="Toggle Dark Mode" class="ds-nav-btn w-9 h-9">
-      <svg class="hidden dark:block text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20"
-        height="20">
+    <button type="button" id="theme-toggle" aria-label="切换深浅色" class="ds-nav-btn">
+      <svg class="hidden dark:block text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="19"
+        height="19" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
           d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
       </svg>
       <svg class="block dark:hidden text-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20"
-        height="20">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        height="20" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        <path d="M19 3v4" />
+        <path d="M21 5h-4" />
       </svg>
     </button>
   </div>

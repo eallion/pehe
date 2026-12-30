@@ -1,0 +1,9 @@
+{{- $groups := site.Params.heroTagGroups -}}
+{{- if ge (len $groups) 2 -}}
+{{- $roles := index $groups 1 -}}
+<div class="ds-hero-role-signature">
+  <span class="ds-hero-role-signature-dot" aria-hidden="true"></span>
+  {{ range $i, $role := $roles }}{{ if $i }}<span class="ds-hero-role-signature-sep" aria-hidden="true">/</span>{{ end }}<span class="ds-hero-role-signature-item">{{ $role }}</span>{{ end }}
+  <span class="ds-hero-role-signature-rule" aria-hidden="true"></span>
+</div>
+{{- end -}}

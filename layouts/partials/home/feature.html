@@ -1,6 +1,6 @@
 {{- range where site.RegularPages "Type" "in" site.Params.mainSections | first 1 -}}
 
-	<section class="block md:flex relative group p-6 lg:p-10 space-y-6 md:space-x-6 my-14 bg-zinc-100 dark:bg-bg-dimmed-secondary rounded-3xl hover:bg-blue-100 dark:hover:bg-bg-dimmed-subtle">
+	<section class="ds-hero-feature-card block md:flex relative group p-6 lg:p-10 space-y-6 md:space-x-6 my-14 bg-zinc-100 dark:bg-bg-dimmed-secondary rounded-3xl hover:bg-blue-100 dark:hover:bg-bg-dimmed-subtle">
 		<figure class="basis-1/2 w-full aspect-video overflow-hidden rounded-2xl relative">
 			{{- $defaultImgUrl := .Site.Params.defaultFeature }}
 			{{- $imgUrl := $defaultImgUrl }}
@@ -88,14 +88,17 @@
 			</div>
 		</figure>
 
-		<div class="basis-1/2 self-start">
-			<h2 class="font-bold mb-4">
-				<span class="icon text-4xl">
-					{{ partial "icon.html" (dict "name" "new" "class" "text-orange-600") }}
-				</span>
+		<div class="basis-1/2 ds-feature-copy">
+			<div class="ds-feature-meta">
+				<span class="ds-feature-badge">{{ site.Params.heroContent.featureBadge }}</span>
+				<time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}">{{ .Date.Format "Jan 02, 2006" }}</time>
+			</div>
+			<h2 class="ds-feature-title">
 				<a class="before:content-[''] before:z-10 before:top-0 before:right-0 before:left-0 before:bottom-0 before:absolute before:pointer-events-auto" href="{{ .RelPermalink }}">{{- partial "title.html" . -}}</a></h2>
-			<time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}">{{ .Date.Format "Jan 02, 2006" }}</time>
-			<p class="mt-4 text-normal leading-normal text-zinc-600 dark:text-text-dimmed-secondary line-clamp-5">{{ .RawSummary }}</p>
+			<p class="ds-feature-summary">{{ .RawSummary }}</p>
+			<span class="ds-feature-more">{{ site.Params.heroContent.featureMoreText }}
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+			</span>
 		</div>
 
 	</section>

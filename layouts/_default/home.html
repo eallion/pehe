@@ -11,11 +11,12 @@
 	{{- partial "home/feature.html" . -}}
 {{ end }}
 
+{{- partial "home/section-divider.html" . -}}
+
 {{ with .Site.Params.selection_category }}
 	{{- partial "home/selection.html" (dict "ctx" $ "cat" .) -}}
+	{{- partial "home/section-divider.html" . -}}
 {{ end }}
-
-<hr class="my-8 border-gray-200 dark:border-gray-600">
 
 {{- partial "home/recent.html" . -}}
 
