@@ -88,6 +88,20 @@ article [lang^="en"] {
  * 5. 特定排版元素微调
  * ===================================================== */
 
+/* 中文标题：保持字距呼吸感，长标题均衡换行；正文首元素不叠加顶部外边距 */
+#article :is(h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+}
+
+/* 标题锚点用伪元素展示 #，避免 # 文本被 Hugo 搜索索引进小节标题 */
+.ds-heading-anchor::before {
+  content: "#";
+}
+
+#content > :first-child {
+  margin-top: 0;
+}
+
 /* 引用块标点优化 */
 .prose blockquote {
   hanging-punctuation: first allow-end;

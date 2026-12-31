@@ -156,3 +156,12 @@ html.dark .chroma * {
 #search-results-container mark {
   @apply rounded-sm px-1 font-bold;
 }
+
+/* Search 键盘导航时的高亮结果项 */
+#search-results-container .search-result-active {
+  background-color: rgb(249 250 251);
+}
+
+.dark #search-results-container .search-result-active {
+  background-color: var(--color-bg-dimmed-secondary);
+}
