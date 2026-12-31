@@ -70,12 +70,13 @@
 
 		{{- with $topics }}
 		<div class="ds-article-banner__tags mb-9">
-			<div class="ds-article-banner__tags-label mb-2 flex items-center gap-2 text-xs font-semibold leading-none text-zinc-400 dark:text-zinc-500">
-				<span aria-hidden="true">#</span>
+			<div class="ds-article-banner__tags-label mb-2 flex items-center text-xs font-semibold leading-none text-zinc-400 dark:text-zinc-500">
+				<span class="ds-article-banner__tags-rule ds-article-banner__tags-rule--prefix" aria-hidden="true"></span>
+				<span aria-hidden="true" class="shrink-0 text-base leading-none">#</span>
 				<span class="sr-only">Topics</span>
-				<span class="h-px flex-1 bg-black/6 dark:bg-white/10" aria-hidden="true"></span>
+				<span class="ds-article-banner__tags-rule flex-1" aria-hidden="true"></span>
 			</div>
-			<div class="ds-article-banner__tag-group--topics flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1.5 text-xs leading-5">
+			<div class="ds-article-banner__tag-group--topics flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1.5 text-sm leading-5">
 				{{- range . -}}
 					<span class="ds-article-banner__tag inline-flex items-baseline whitespace-nowrap"><span class="ds-article-banner__tag-text text-zinc-500 transition-colors duration-400 hover:text-ink motion-reduce:transition-none dark:text-zinc-400 dark:hover:text-text-dimmed-highlight">{{ . }}</span></span>
 				{{- end -}}

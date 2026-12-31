@@ -1474,9 +1474,6 @@
   .max-w-7xl {
     max-width: var(--container-7xl);
   }
-  .max-w-75 {
-    max-width: calc(var(--spacing) * 75);
-  }
   .max-w-80 {
     max-width: calc(var(--spacing) * 80);
   }
@@ -2125,12 +2122,6 @@
     background-color: color-mix(in srgb, #000 5%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-black) 5%, transparent);
-    }
-  }
-  .bg-black\/6 {
-    background-color: color-mix(in srgb, #000 6%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-black) 6%, transparent);
     }
   }
   .bg-black\/8 {
@@ -4064,9 +4055,6 @@
     .md\:grid-cols-\[minmax\(0\,1fr\)_16rem\] {
       grid-template-columns: minmax(0,1fr) 16rem;
     }
-    .md\:grid-cols-\[minmax\(0\,43\.5rem\)_19rem\] {
-      grid-template-columns: minmax(0,43.5rem) 19rem;
-    }
     .md\:grid-cols-\[minmax\(0\,43\.5rem\)_20rem\] {
       grid-template-columns: minmax(0,43.5rem) 20rem;
     }
@@ -5331,6 +5319,17 @@ article abbr, article code, article pre, article kbd, article samp, article var,
 }
 .dark #content .article-image:focus-visible {
   outline-color: rgba(255, 255, 255, 0.45);
+}
+.ds-article-banner__tags-rule {
+  height: 1px;
+  background-color: rgb(0 0 0 / 0.06);
+}
+.dark .ds-article-banner__tags-rule {
+  background-color: rgb(255 255 255 / 0.1);
+}
+.ds-article-banner__tags-rule--prefix {
+  width: 2ch;
+  flex: none;
 }
 .ds-article-banner__tag-text {
   position: relative;

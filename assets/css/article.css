@@ -222,6 +222,21 @@ article [lang^="en"] {
  * 8. 文章封面 OG 卡片覆盖层
  * ===================================================== */
 
+/* Article aside banner tags label: full-width hairline with # inset by two characters */
+.ds-article-banner__tags-rule {
+  height: 1px;
+  background-color: rgb(0 0 0 / 0.06);
+}
+
+.dark .ds-article-banner__tags-rule {
+  background-color: rgb(255 255 255 / 0.1);
+}
+
+.ds-article-banner__tags-rule--prefix {
+  width: 2ch;
+  flex: none;
+}
+
 /* Article aside banner tags: lower-half marker highlight, expands to full height on hover */
 .ds-article-banner__tag-text {
   position: relative;
