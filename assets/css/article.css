@@ -208,6 +208,40 @@ article [lang^="en"] {
  * 8. 文章封面 OG 卡片覆盖层
  * ===================================================== */
 
+/* Article aside banner tags: lower-half marker highlight, expands to full height on hover */
+.ds-article-banner__tag-text {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding-inline: 0.125rem;
+}
+
+.ds-article-banner__tag-text::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 50%;
+  background-color: rgb(24 24 27 / 0.07);
+  transition: height 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .ds-article-banner__tag-text::before {
+  background-color: rgb(255 255 255 / 0.1);
+}
+
+.ds-article-banner__tag:hover .ds-article-banner__tag-text::before,
+.ds-article-banner__tag-text:hover::before {
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-article-banner__tag-text::before {
+    transition: none;
+  }
+}
+
 .article-og-scrim {
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.42) 48%, rgba(0, 0, 0, 0.74) 100%),

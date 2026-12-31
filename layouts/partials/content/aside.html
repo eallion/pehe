@@ -2,6 +2,8 @@
 	{{- partial "content/aside-banner.html" . -}}
 </div>
 
+{{- partial "home/divider.html" (dict "class" "ds-aside-divider pointer-events-none flex w-full flex-col items-center justify-center pt-1 pb-5") -}}
+
 {{- $toc := .TableOfContents -}}
 {{- if and (ne $toc "") (ne $toc "<nav id=\"TableOfContents\"></nav>") -}}
 	{{- partial "content/aside-toc.html" . -}}

@@ -1,0 +1,89 @@
+{{- $authorSlug := .Params.authors | default .Site.Params.author.name -}}
+{{- $authorData := index hugo.Data.authors $authorSlug -}}
+{{- if not $authorData -}}
+	{{- $authorData = index hugo.Data.authors .Site.Params.author.name -}}
+{{- end -}}
+{{- $author := .Site.Params.Author -}}
+{{- $name := $authorData.name | default $author.name | default .Site.Title -}}
+{{- $avatar := $authorData.image | default $author.avatar | default .Site.Params.logo -}}
+{{- $headline := $authorData.headline | default "" -}}
+{{- $id := $authorData.id | default $author.id | default "" -}}
+{{- $social := $authorData.social | default $author.social -}}
+{{- $cc := .Site.Params.creativecommons | default "by-sa" -}}
+{{- $ccUrl := printf "https://creativecommons.org/licenses/%s/4.0/deed.zh-hans" $cc -}}
+{{- $ccText := printf "CC %s 4.0" (upper $cc) -}}
+{{- if or (eq $cc "zero") (eq $cc "cc0") -}}
+	{{- $ccUrl = "https://creativecommons.org/publicdomain/zero/1.0/deed.zh-hans" -}}
+	{{- $ccText = "CC0 1.0" -}}
+{{- end -}}
+
+<section id="author-card" class="ds-author-card not-prose relative overflow-hidden rounded-2xl border border-black/6 bg-zinc-50 px-5 py-4 md:px-6 dark:border-white/10 dark:bg-bg-dimmed-secondary">
+	<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5 sm:gap-y-0">
+		<div class="flex w-full min-w-0 items-center gap-3.5 sm:w-auto sm:flex-1">
+			<img class="h-11 w-11 shrink-0 rounded-full bg-white object-cover ring-1 ring-black/10 md:h-12 md:w-12 dark:bg-bg-dimmed-primary dark:ring-white/10" src="{{ $avatar }}" alt="{{ $name }}" width="48" height="48" loading="lazy" decoding="async">
+			<div class="min-w-0">
+				<div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+					<span class="text-base font-semibold leading-5 text-ink dark:text-text-dimmed-highlight">{{ $name }}</span>
+					{{- with $id -}}
+					<span class="text-xs font-medium text-zinc-400 dark:text-text-dimmed-tertiary">@{{ . }}</span>
+					{{- end -}}
+				</div>
+				{{- with $headline }}
+				<p class="m-0 mt-0.5 truncate text-xs leading-5 text-zinc-500 dark:text-text-dimmed-secondary">{{ . }}</p>
+				{{- end }}
+			</div>
+		</div>
+		<div class="flex w-full shrink-0 items-center justify-between gap-3.5 sm:w-auto sm:justify-start">
+			{{- with $social }}
+			<ul class="flex items-center gap-1.5">
+				{{- range . -}}
+					{{- range $platform, $link := . -}}
+						{{- $url := $link -}}
+						{{- $label := $platform | humanize -}}
+						{{- $icon := lower $platform -}}
+						{{- if eq (lower $platform) "email" -}}
+							{{- if not (hasPrefix $link "mailto:") -}}
+								{{- $url = printf "mailto:%s" $link -}}
+							{{- end -}}
+							{{- $label = "Email" -}}
+						{{- else if eq (lower $platform) "mastodon" -}}
+							{{- if not (hasPrefix $link "http") -}}
+								{{- $parts := split $link "@" -}}
+								{{- if eq (len $parts) 3 -}}
+									{{- $url = printf "https://%s/@%s" (index $parts 2) (index $parts 1) -}}
+								{{- end -}}
+							{{- end -}}
+							{{- $label = "Mastodon" -}}
+						{{- else if eq (lower $platform) "site" -}}
+							{{- $icon = "globe" -}}
+							{{- $label = "Website" -}}
+						{{- else if eq (lower $platform) "globe" -}}
+							{{- $icon = "website" -}}
+							{{- $label = "Website" -}}
+						{{- end -}}
+						<li>
+							<a class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/6 bg-white/70 text-zinc-500 transition duration-400 hover:-translate-y-0.5 hover:border-zinc-900/20 hover:text-ink hover:shadow-sm motion-reduce:transition-none dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:hover:bg-white/8 dark:hover:text-white" href="{{ $url }}" target="_blank" rel="noopener noreferrer" title="{{ $label }}" aria-label="{{ $label }}">
+								{{ partial "icon.html" (dict "name" $icon "class" "h-3.5 w-3.5 fill-current") }}
+							</a>
+						</li>
+					{{- end -}}
+				{{- end -}}
+			</ul>
+			{{- end }}
+			{{- if .Site.Params.not_by_ai }}
+			<span class="h-7 w-px bg-black/8 dark:bg-white/10" aria-hidden="true"></span>
+			<a href="https://notbyai.fyi" target="_blank" rel="noopener noreferrer" aria-label="Written by a Human, Not by AI" class="inline-flex shrink-0 items-center">
+				<img class="block h-10.5 w-auto max-w-none dark:hidden" src="/assets/images/not-by-ai/written-by-human/svg/written-by-human-not-by-ai-badge-white.svg" alt="Written by a Human, Not by AI" width="131" height="42" loading="lazy" decoding="async">
+				<img class="hidden h-10.5 w-auto max-w-none dark:block" src="/assets/images/not-by-ai/written-by-human/svg/written-by-human-not-by-ai-badge-black.svg" alt="Written by a Human, Not by AI" width="131" height="42" loading="lazy" decoding="async">
+			</a>
+			{{- end }}
+		</div>
+	</div>
+	<p class="m-0 mt-4 border-t border-black/6 pt-3 text-xs leading-5 text-zinc-500 dark:border-white/8 dark:text-text-dimmed-secondary">
+		<span class="mr-1 text-zinc-400 dark:text-text-dimmed-tertiary">版权声明</span>
+		本文采用
+		<a class="font-medium text-zinc-600 underline decoration-black/20 underline-offset-2 transition-colors duration-400 hover:text-ink hover:decoration-black/40 dark:text-text-dimmed-primary dark:decoration-white/20 dark:hover:text-text-dimmed-highlight dark:hover:decoration-white/40" href="{{ $ccUrl }}" target="_blank" rel="noopener noreferrer license">{{ $ccText }}</a>
+		协议 · 转载请注明
+		<a class="whitespace-nowrap font-medium text-zinc-600 underline decoration-black/20 underline-offset-2 transition-colors duration-400 hover:text-ink hover:decoration-black/40 dark:text-text-dimmed-primary dark:decoration-white/20 dark:hover:text-text-dimmed-highlight dark:hover:decoration-white/40" href="{{ .Permalink }}">原文链接</a>
+	</p>
+</section>

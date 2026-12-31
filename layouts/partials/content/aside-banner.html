@@ -20,7 +20,7 @@
 	{{- end -}}
 {{- end -}}
 
-<div class="ds-article-banner relative mx-auto w-full max-w-90 overflow-hidden rounded-3xl bg-white font-sans text-lg leading-8 text-ink shadow-sm dark:border dark:border-white/10 dark:bg-bg-dimmed-secondary dark:text-text-dimmed-highlight dark:shadow-lg dark:shadow-black/25">
+<div class="ds-article-banner relative mx-auto w-full max-w-75 overflow-hidden rounded-3xl bg-white font-sans text-lg leading-8 text-ink shadow-sm dark:border dark:border-white/10 dark:bg-bg-dimmed-secondary dark:text-text-dimmed-highlight dark:shadow-lg dark:shadow-black/25">
 
 	<div class="ds-article-banner__cover relative flex h-24 items-start overflow-hidden border-b border-black/8 bg-zinc-50 bg-linear-135 from-zinc-900/8 via-zinc-900/2 to-transparent px-4 py-4 dark:border-border-dimmed-primary dark:bg-bg-dimmed-subtle dark:from-white/8 dark:via-white/2">
 		<span class="pointer-events-none absolute inset-0 bg-radial from-zinc-900/15 to-transparent to-10% bg-repeat bg-size-(--banner-dot-gap) mask-r-from-55% mask-b-from-55% dark:from-white/15" aria-hidden="true"></span>
@@ -57,33 +57,36 @@
 		</div>
 
 		{{- with .Site.Params.slogan }}
+		{{- $sloganEn := . }}
 		<div class="ds-article-banner__slogan mb-9">
-			<p class="ds-article-banner__slogan-main m-0 text-lg font-semibold leading-8 text-zinc-600 dark:text-zinc-400">{{ . }}</p>
 			{{- with $translation }}
-			<p class="ds-article-banner__translation mt-2 m-0 text-sm font-medium leading-6 text-zinc-400 dark:text-zinc-500">{{ . }}</p>
+			<p class="ds-article-banner__slogan-main m-0 text-lg font-semibold leading-8 text-zinc-600 dark:text-zinc-400">{{ . }}</p>
+			<p class="ds-article-banner__translation mt-2 m-0 text-sm font-medium leading-6 text-zinc-400 dark:text-zinc-500">{{ $sloganEn }}</p>
+			{{- else }}
+			<p class="ds-article-banner__slogan-main m-0 text-lg font-semibold leading-8 text-zinc-600 dark:text-zinc-400">{{ $sloganEn }}</p>
 			{{- end }}
 		</div>
 		{{- end }}
 
 		{{- with $topics }}
-		<div class="ds-article-banner__tags mb-9 flex flex-col gap-2">
-			<div class="ds-article-banner__tag-group--topics flex min-w-0 flex-wrap items-center gap-1.5 lg:grid lg:grid-cols-4 lg:gap-1">
+		<div class="ds-article-banner__tags mb-9">
+			<div class="ds-article-banner__tags-label mb-2 flex items-center gap-2 text-xs font-semibold leading-none text-zinc-400 dark:text-zinc-500">
+				<span aria-hidden="true">#</span>
+				<span class="sr-only">Topics</span>
+				<span class="h-px flex-1 bg-black/6 dark:bg-white/10" aria-hidden="true"></span>
+			</div>
+			<div class="ds-article-banner__tag-group--topics flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1.5 text-xs leading-5">
 				{{- range . -}}
-					<span class="ds-article-banner__tag inline-flex items-center justify-center rounded-full border border-black/8 bg-black/3 px-1.75 py-0.75 text-2xs font-medium leading-snug text-zinc-600 transition duration-400 hover:border-black/25 hover:bg-black/5 hover:text-ink dark:hover:border-white/25 dark:hover:bg-white/8 dark:border-white/8 dark:bg-white/5 dark:text-zinc-400 dark:hover:bg-white/8 dark:hover:text-text-dimmed-highlight lg:overflow-hidden lg:whitespace-nowrap lg:px-0 lg:text-ellipsis motion-reduce:transition-none">{{ . }}</span>
+					<span class="ds-article-banner__tag inline-flex items-baseline whitespace-nowrap"><span class="ds-article-banner__tag-text text-zinc-500 transition-colors duration-400 hover:text-ink motion-reduce:transition-none dark:text-zinc-400 dark:hover:text-text-dimmed-highlight">{{ . }}</span></span>
 				{{- end -}}
 			</div>
 		</div>
 		{{- end }}
 
 		{{- with .Site.Params.social }}
-		<div class="ds-article-banner__socials mb-9 flex w-full items-center justify-center gap-4 border-t border-black/8 px-1 pt-5 dark:border-border-dimmed-primary">
-			{{- $shown := 0 -}}
+		<div class="ds-article-banner__socials mb-9 flex w-full items-center justify-center gap-3 border-t border-black/8 px-1 pt-5 dark:border-border-dimmed-primary">
 			{{- range . -}}
 				{{- if and .icon .url -}}
-					{{- if gt $shown 0 -}}
-						<span class="ds-article-banner__social-sep text-sm leading-none text-zinc-300 dark:text-zinc-600" aria-hidden="true">/</span>
-					{{- end -}}
-					{{- $shown = add $shown 1 -}}
 					{{- $clean := replaceRE "(-full)?-color$" "" (lower (or .icon "")) -}}
 					{{- $rel := "noopener noreferrer" -}}
 					{{- if or (eq (lower .name) "mastodon") (eq $clean "mastodon") -}}
@@ -97,7 +100,7 @@
 		</div>
 		{{- end }}
 
-		<div class="ds-article-banner__stats grid w-full grid-cols-4 gap-0 rounded-xl border border-black/8 bg-black/2 px-1 py-4 dark:border-border-dimmed-primary dark:bg-white/2">
+		<div class="ds-article-banner__stats grid w-full grid-cols-4 gap-0 rounded-xl border border-black/8 bg-black/2 px-0.5 py-3 dark:border-border-dimmed-primary dark:bg-white/2">
 			{{- partialCached "content/stats-partial.html" . -}}
 		</div>
 

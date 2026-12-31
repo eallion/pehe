@@ -5,7 +5,7 @@
 
 {{- partial "content/breadcrumb.html" . -}}
 
-<div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_15rem] lg:grid-cols-[minmax(0,1fr)_22.5rem] gap-8 lg:gap-12 mb-14">
+<div class="grid grid-cols-1 justify-between md:grid-cols-[minmax(0,43.5rem)_19rem] gap-8 lg:gap-12 mb-14">
 
   <article id="article" class="min-w-0 prose lg:prose-lg dark:prose-invert max-w-none">
 
@@ -200,6 +200,8 @@
 
     </div>
 
+    {{- partial "content/author-card.html" . -}}
+
     <footer id="content-footer" class="not-prose">
 
       {{/* 获取 front matter 中的 comments 字段的值，如果未设置则默认为 true */}}
@@ -209,20 +211,6 @@
       {{- if and $commentEnable (eq $showComments true) -}}
       {{- /* 只有当 comments 为 true 时才渲染 comments.html */ -}}
       {{- partial "comments.html" . -}}
-      {{- end -}}
-
-      {{- $globalShow := true -}}
-      {{- if isset .Site.Params "showauthor" -}}
-      {{- $globalShow = .Site.Params.showAuthor -}}
-      {{- end -}}
-
-      {{- $pageShow := true -}}
-      {{- if isset .Params "showauthor" -}}
-      {{- $pageShow = .Params.showAuthor -}}
-      {{- end -}}
-
-      {{- if and $globalShow $pageShow -}}
-      {{- partial "content/author.html" . -}}
       {{- end -}}
 
     </footer>
