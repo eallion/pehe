@@ -162,132 +162,271 @@
 <!-- 宝贝回家最新数据源与交互脚本 -->
 <script>
 (function() {
-  // 宝贝回家寻子网（baobeihuijia.com）最新登记失踪儿童真实数据集
-  var bbhjRecords = [
-    {
-      id: "748800",
-      name: "小名字三妹",
-      gender: "女",
-      type: "家寻宝贝",
-      birth_date: "2007-02-03",
-      missing_date: "2009-10-14",
-      missing_place: "江苏省连云港市",
-      photo: "https://www.baobeihuijia.com/bbhj/special/2026/8/s_f07f6533ec2a07f9.jpg",
-      detail_url: "https://www.baobeihuijia.com/bbhj/contents/3/282397.html",
-      feature: "三妹跟家里四妹小时候长得十分相像，相貌差不太多，小时候带出去旁人都以为是双胞胎。长相是双眼皮，皮肤白皙，小眼睛，头发不是很多。"
-    },
-    {
-      id: "747933",
-      name: "李茜",
-      gender: "女",
-      type: "家寻宝贝",
-      birth_date: "1997-04-12",
-      missing_date: "2000-05-15",
-      missing_place: "湖南省长沙市雨花区",
-      photo: "https://www.baobeihuijia.com/bbhj/special/2026/8/s_b2c58a5f2e7ea1e9.png",
-      detail_url: "https://www.baobeihuijia.com/bbhj/contents/3/281580.html",
-      feature: "大眼睛，双眼皮，长睫毛，大耳朵，嘴唇略厚，瓜子脸，圆额头，高鼻梁，右额头上有一块硬币大小的浅黑色胎记（不明显）。失踪时身穿白色红圆点长袖秋衣，白色小背心，红色裤子。"
-    },
-    {
-      id: "747921",
-      name: "俞小妹",
-      gender: "女",
-      type: "家寻宝贝",
-      birth_date: "1998-09-02",
-      missing_date: "1998-09-02",
-      missing_place: "江苏省无锡市江阴市",
-      photo: "https://www.baobeihuijia.com/bbhj/special/2026/8/s_afe2751bc48ffca0.jpg",
-      detail_url: "https://www.baobeihuijia.com/bbhj/contents/3/280971.html",
-      feature: "出生时健康，体重六斤多，具体体貌特征没有特别明显标志。出生当天在江阴市失散，家人多年一直在急切寻找。"
-    },
-    {
-      id: "747328",
-      name: "韦豆",
-      gender: "男",
-      type: "家寻宝贝",
-      birth_date: "1988-10-09",
-      missing_date: "1995-10-23",
-      missing_place: "贵州省安顺市西秀区",
-      photo: "https://www.baobeihuijia.com/bbhj/special/2026/8/s_f07f6533ec2a07f9.jpg",
-      detail_url: "https://www.baobeihuijia.com/bbhj/contents/3/280369.html",
-      feature: "双眼皮，额头正中间有一颗凸出的红痣，大拇指上有烫伤疤痕。能听懂安顺地方方言，性格温和。"
-    },
-    {
-      id: "747010",
-      name: "谢琳静(谢二妹)",
-      gender: "女",
-      type: "家寻宝贝",
-      birth_date: "1998-12-14",
-      missing_date: "1999-01-13",
-      missing_place: "广西南宁市",
-      photo: "https://www.baobeihuijia.com/bbhj/special/2026/8/s_b2c58a5f2e7ea1e9.png",
-      detail_url: "https://www.baobeihuijia.com/bbhj/contents/3/280051.html",
-      feature: "双眼皮，左脸颊近耳侧处有一颗小黑痣，体型偏瘦。失踪时还是婴儿，父母亲人盼望早日团圆。"
-    },
-    {
-      id: "744388",
-      name: "翟后福",
-      gender: "男",
-      type: "家寻宝贝",
-      birth_date: "1994-06-03",
-      missing_date: "1997-09-08",
-      missing_place: "浙江省衢州市",
-      photo: "https://www.baobeihuijia.com/bbhj/special/2026/8/s_afe2751bc48ffca0.jpg",
-      detail_url: "https://www.baobeihuijia.com/bbhj/contents/3/277429.html",
-      feature: "圆脸，大眼睛，右手臂上方有一颗黑痣。失踪时身穿黄色小短袖和短裤，至今全家仍未放弃寻找。"
-    }
-  ];
+  var XUNJINLU_API = 'https://api.xunjinlu.fun/api/babygome/index.php?type=json';
+  var ANTIBURN_CDN = 'https://cdn.jsdelivr.net/gh/wumisc/antiburn-missing-kids@main/kids.json';
+  var ANTIBURN_RAW = 'https://raw.githubusercontent.com/wumisc/antiburn-missing-kids/main/kids.json';
+  var SUYAN_API = 'https://api.suyanw.cn/api/bb.php';
+  var BATCH_SIZE = 6;
+  var records = [];
+  var currentIndex = 0;
 
-  var currentIndex = Math.floor(Math.random() * bbhjRecords.length);
+  function clean(value) {
+    if (value === null || value === undefined) return '';
+    var text = String(value).trim();
+    if (!text || text === 'undefined' || text === 'null') return '';
+    return text;
+  }
 
-  function renderRecord(index) {
-    var record = bbhjRecords[index];
-    if (!record) return;
-
-    var elName = document.getElementById('bbhj-name');
-    var elId = document.getElementById('bbhj-id');
-    var elGender = document.getElementById('bbhj-gender');
-    var elBirth = document.getElementById('bbhj-birth');
-    var elMissingDate = document.getElementById('bbhj-missing-date');
-    var elMissingPlace = document.getElementById('bbhj-missing-place');
-    var elFeature = document.getElementById('bbhj-feature');
-    var elPhoto = document.getElementById('bbhj-photo');
-    var elDetailLink = document.getElementById('bbhj-detail-link');
-    var elTypeBadge = document.getElementById('bbhj-type-badge');
-
-    if (elName) elName.textContent = record.name;
-    if (elId) elId.textContent = record.id;
-    if (elGender) elGender.textContent = record.gender;
-    if (elBirth) elBirth.textContent = record.birth_date;
-    if (elMissingDate) elMissingDate.textContent = record.missing_date;
-    if (elMissingPlace) elMissingPlace.textContent = record.missing_place;
-    if (elFeature) elFeature.textContent = record.feature;
-    if (elTypeBadge) elTypeBadge.textContent = record.type;
-    if (elDetailLink) elDetailLink.href = record.detail_url;
-
-    if (elPhoto) {
-      elPhoto.style.opacity = '0';
-      elPhoto.src = record.photo;
-      elPhoto.onload = function() {
-        elPhoto.style.opacity = '1';
-      };
+  function normalizeUrl(value) {
+    var text = clean(value);
+    if (!text) return '';
+    try {
+      var url = new URL(text, 'https://baobeihuijia.com/');
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+      url.protocol = 'https:';
+      if (url.hostname === 'www.baobeihuijia.com' || url.hostname === 'so.baobeihuijia.com') {
+        url.hostname = 'baobeihuijia.com';
+      }
+      return url.href;
+    } catch (e) {
+      return '';
     }
   }
 
-  // 初始化随机展示一位
-  renderRecord(currentIndex);
+  function normalizeRecord(raw) {
+    if (!raw) return null;
+    var name = clean(raw.name || raw['姓名']);
+    if (!name) return null;
+    return {
+      id: clean(raw.id || raw['寻亲编号']),
+      name: name,
+      gender: clean(raw.gender || raw.sex || raw['性别']),
+      type: clean(raw.type || raw.category || raw.categoryName || raw['寻亲类别']) || '家寻宝贝',
+      birth_date: clean(raw.birth_date || raw.birthday || raw.birthDay || raw.birth || raw['出生日期']),
+      missing_date: clean(raw.missing_date || raw.lost_time || raw.lostDay || raw['失踪时间']),
+      missing_place: clean(raw.missing_place || raw.lost_place || raw.lostAddress || raw['失踪地点']),
+      feature: clean(raw.feature || raw['失踪者特征描述']),
+      photo: normalizeUrl(raw.photo || raw.photoUrl || raw.child_pic || raw['图片']),
+      detail_url: normalizeUrl(raw.detail_url || raw.detailUrl || raw.url)
+    };
+  }
 
-  // 绑定切换事件
+  function dedupe(list) {
+    var seen = {};
+    return list.filter(function(record) {
+      var key = record.id || (record.name + '|' + record.missing_date + '|' + record.missing_place);
+      if (seen[key]) return false;
+      seen[key] = true;
+      return true;
+    });
+  }
+
+  function fetchJson(url, timeout) {
+    var controller = new AbortController();
+    var timer = setTimeout(function() { controller.abort(); }, timeout || 7000);
+    return fetch(url, { cache: 'no-store', signal: controller.signal })
+      .then(function(response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(function(data) {
+        clearTimeout(timer);
+        return data;
+      })
+      .catch(function(error) {
+        clearTimeout(timer);
+        throw error;
+      });
+  }
+
+  function loadRandomBatch(endpoint, extract) {
+    var requests = [];
+    for (var i = 0; i < BATCH_SIZE; i++) {
+      requests.push(fetchJson(endpoint, 7000).catch(function() { return null; }));
+    }
+    return Promise.all(requests).then(function(results) {
+      var list = [];
+      results.forEach(function(payload) {
+        try {
+          var raw = extract(payload);
+          if (!raw) return;
+          var normalized = normalizeRecord(raw);
+          if (normalized) list.push(normalized);
+        } catch (e) {}
+      });
+      return dedupe(list);
+    });
+  }
+
+  function loadPrimary() {
+    return loadRandomBatch(XUNJINLU_API, function(payload) {
+      if (!payload || payload.code !== 200 || !payload.data) return null;
+      if (clean(payload.data.categoryName) !== '家寻宝贝') return null;
+      return payload.data;
+    });
+  }
+
+  function loadAntiburn(url) {
+    return fetchJson(url, 7000).then(function(doc) {
+      if (!doc || !Array.isArray(doc.items)) throw new Error('Invalid data');
+      return dedupe(doc.items.map(normalizeRecord).filter(Boolean));
+    });
+  }
+
+  function loadBackupOne() {
+    return loadAntiburn(ANTIBURN_CDN).catch(function() {
+      return loadAntiburn(ANTIBURN_RAW);
+    });
+  }
+
+  function loadBackupTwo() {
+    return loadRandomBatch(SUYAN_API, function(payload) {
+      if (!payload || clean(payload['寻亲类别']) !== '家寻宝贝') return null;
+      if (!clean(payload['姓名'])) return null;
+      return payload;
+    });
+  }
+
+  function loadRecords() {
+    return loadPrimary()
+      .then(function(list) {
+        if (list.length) return list;
+        return loadBackupOne().catch(function() { return []; });
+      })
+      .then(function(list) {
+        if (list && list.length) return list;
+        return loadBackupTwo().catch(function() { return []; });
+      });
+  }
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = clean(value) || '—';
+  }
+
+  function ensurePhotoElement() {
+    var elPhoto = document.getElementById('bbhj-photo');
+    if (elPhoto) return elPhoto;
+    var box = document.querySelector('#bbhj-charity-card [class*="aspect-3/4"]');
+    if (!box) return null;
+    elPhoto = document.createElement('img');
+    elPhoto.id = 'bbhj-photo';
+    elPhoto.alt = '失踪儿童照片';
+    elPhoto.referrerPolicy = 'no-referrer';
+    elPhoto.className = 'w-full h-full object-cover object-center transition-opacity duration-300';
+    box.insertBefore(elPhoto, box.firstChild);
+    return elPhoto;
+  }
+
+  function showPhotoFallback(elPhoto) {
+    if (!elPhoto) return;
+    elPhoto.style.opacity = '0';
+    var box = elPhoto.parentElement;
+    if (!box) return;
+    if (!box.querySelector('.bbhj-photo-fallback')) {
+      var fallback = document.createElement('div');
+      fallback.className = 'bbhj-photo-fallback p-4 text-center text-xs text-zinc-400';
+      fallback.textContent = '照片暂未提供或在官网档案中';
+      box.appendChild(fallback);
+    }
+  }
+
+  function renderPhoto(record) {
+    var elPhoto = ensurePhotoElement();
+    if (!elPhoto) return;
+    var box = elPhoto.parentElement;
+    if (box) {
+      var fallback = box.querySelector('.bbhj-photo-fallback');
+      if (fallback) fallback.remove();
+    }
+    if (!record || !record.photo) {
+      elPhoto.removeAttribute('src');
+      showPhotoFallback(elPhoto);
+      return;
+    }
+    elPhoto.style.opacity = '0';
+    elPhoto.onload = function() {
+      elPhoto.style.opacity = '1';
+    };
+    elPhoto.onerror = function() {
+      showPhotoFallback(elPhoto);
+    };
+    elPhoto.src = record.photo;
+  }
+
+  function hideDetailLink() {
+    var elDetailLink = document.getElementById('bbhj-detail-link');
+    if (!elDetailLink) return;
+    elDetailLink.style.display = 'none';
+    elDetailLink.removeAttribute('href');
+  }
+
+  function renderRecord(index) {
+    var record = records[index];
+    if (!record) return;
+
+    setText('bbhj-name', record.name);
+    setText('bbhj-id', record.id);
+    setText('bbhj-gender', record.gender);
+    setText('bbhj-birth', record.birth_date);
+    setText('bbhj-missing-date', record.missing_date);
+    setText('bbhj-missing-place', record.missing_place);
+    setText('bbhj-feature', record.feature);
+
+    var elTypeBadge = document.getElementById('bbhj-type-badge');
+    if (elTypeBadge) elTypeBadge.textContent = record.type || '家寻宝贝';
+
+    var elDetailLink = document.getElementById('bbhj-detail-link');
+    if (elDetailLink) {
+      if (record.detail_url) {
+        elDetailLink.href = record.detail_url;
+        elDetailLink.style.display = '';
+      } else {
+        hideDetailLink();
+      }
+    }
+
+    renderPhoto(record);
+  }
+
+  function renderLoading() {
+    var elName = document.getElementById('bbhj-name');
+    if (elName) elName.textContent = '正在加载寻亲信息…';
+    ['bbhj-id', 'bbhj-gender', 'bbhj-birth', 'bbhj-missing-date', 'bbhj-missing-place'].forEach(function(id) {
+      setText(id, '');
+    });
+    var elFeature = document.getElementById('bbhj-feature');
+    if (elFeature) elFeature.textContent = '正在从公益寻亲数据源获取信息，请稍候…';
+    hideDetailLink();
+  }
+
+  function renderUnavailable() {
+    var elName = document.getElementById('bbhj-name');
+    if (elName) elName.textContent = '暂时无法获取寻亲信息';
+    ['bbhj-id', 'bbhj-gender', 'bbhj-birth', 'bbhj-missing-date', 'bbhj-missing-place'].forEach(function(id) {
+      setText(id, '');
+    });
+    var elFeature = document.getElementById('bbhj-feature');
+    if (elFeature) elFeature.textContent = '寻亲数据源暂时不可用，请稍后刷新重试，或直接访问宝贝回家寻官网查看。';
+    var elPhoto = ensurePhotoElement();
+    if (elPhoto) elPhoto.removeAttribute('src');
+    showPhotoFallback(elPhoto);
+    hideDetailLink();
+  }
+
   var btnRandom = document.getElementById('bbhj-random-btn');
   var btnPrev = document.getElementById('bbhj-prev-btn');
   var btnNext = document.getElementById('bbhj-next-btn');
 
   if (btnRandom) {
     btnRandom.addEventListener('click', function() {
-      var next;
-      do {
-        next = Math.floor(Math.random() * bbhjRecords.length);
-      } while (next === currentIndex && bbhjRecords.length > 1);
+      if (!records.length) return;
+      var next = currentIndex;
+      if (records.length > 1) {
+        do {
+          next = Math.floor(Math.random() * records.length);
+        } while (next === currentIndex);
+      }
       currentIndex = next;
       renderRecord(currentIndex);
     });
@@ -295,17 +434,30 @@
 
   if (btnPrev) {
     btnPrev.addEventListener('click', function() {
-      currentIndex = (currentIndex - 1 + bbhjRecords.length) % bbhjRecords.length;
+      if (!records.length) return;
+      currentIndex = (currentIndex - 1 + records.length) % records.length;
       renderRecord(currentIndex);
     });
   }
 
   if (btnNext) {
     btnNext.addEventListener('click', function() {
-      currentIndex = (currentIndex + 1) % bbhjRecords.length;
+      if (!records.length) return;
+      currentIndex = (currentIndex + 1) % records.length;
       renderRecord(currentIndex);
     });
   }
+
+  renderLoading();
+
+  loadRecords().then(function(list) {
+    if (!list || !list.length) throw new Error('No records');
+    records = list;
+    currentIndex = Math.floor(Math.random() * records.length);
+    renderRecord(currentIndex);
+  }).catch(function() {
+    renderUnavailable();
+  });
 })();
 </script>
 {{ end }}
