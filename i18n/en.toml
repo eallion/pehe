@@ -33,3 +33,78 @@ other = "LATEST"
 
 [feature_read_more]
 other = "Read More"
+
+[terms_count]
+other = "{{ .count }} terms"
+
+[terms_list_label]
+other = "Terms"
+
+[terms_pagination_label]
+other = "Pagination"
+
+[terms_previous]
+other = "Previous"
+
+[terms_next]
+other = "Next"
+
+[terms_page_status]
+other = "Page {{ .current }} / {{ .total }}"
+
+[go_title]
+other = "Redirect Notice"
+
+[go_leaving]
+other = "Leaving {{ .site }} — you are about to visit:"
+
+[go_destination_label]
+other = "Destination URL"
+
+[go_resolving]
+other = "Resolving destination…"
+
+[go_continue]
+other = "Continue to external site"
+
+[go_home]
+other = "Back to home"
+
+[go_note]
+other = "This page never redirects automatically. You will only leave this site after clicking “{{ .button }}”. The destination is not part of this site; please verify that it is safe."
+
+[go_tips_title]
+other = "Safety tips"
+
+[go_tips_phishing]
+other = "Check the URL carefully for phishing, impersonation, or mirror sites."
+
+[go_tips_credentials]
+other = "Protect your information: never enter account credentials or personal details carelessly."
+
+[go_tips_money]
+other = "Protect your finances: do not make any transactions when you are unsure."
+
+[go_tips_download]
+other = "Do not download software from unknown sources or ignore security warnings."
+
+[go_noscript]
+other = "JavaScript is required to resolve the destination URL; this page never redirects automatically."
+
+[go_cannot_resolve]
+other = "Unable to resolve the destination URL"
+
+[go_error_empty]
+other = "No redirect target was specified."
+
+[go_error_blank]
+other = "The target URL is empty."
+
+[go_error_unsupported]
+other = "For safety reasons, links of this type are not supported."
+
+[go_error_no_host]
+other = "The target URL is missing a host name."
+
+[go_error_invalid]
+other = "The target URL is invalid or corrupted."

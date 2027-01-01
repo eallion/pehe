@@ -33,3 +33,78 @@ other = "LATEST"
 
 [feature_read_more]
 other = "阅读全文"
+
+[terms_count]
+other = "共 {{ .count }} 项"
+
+[terms_list_label]
+other = "词条列表"
+
+[terms_pagination_label]
+other = "分页"
+
+[terms_previous]
+other = "上一页"
+
+[terms_next]
+other = "下一页"
+
+[terms_page_status]
+other = "第 {{ .current }} / {{ .total }} 页"
+
+[go_title]
+other = "跳转提示"
+
+[go_leaving]
+other = "即将离开 {{ .site }}，前往："
+
+[go_destination_label]
+other = "目标网址"
+
+[go_resolving]
+other = "正在解析目标地址…"
+
+[go_continue]
+other = "继续访问外部网站"
+
+[go_home]
+other = "返回首页"
+
+[go_note]
+other = "本页不会自动跳转。只有点击“{{ .button }}”后才会离开本站；该链接不属于本网站，请确认目标网址安全。"
+
+[go_tips_title]
+other = "安全小贴士"
+
+[go_tips_phishing]
+other = "仔细辨认网址是否为钓鱼网站、山寨网站或镜像网站。"
+
+[go_tips_credentials]
+other = "请注意信息安全，不要随便输入账号、密码和隐私信息。"
+
+[go_tips_money]
+other = "请注意财产安全，不确定时不要进行任何金钱交易操作。"
+
+[go_tips_download]
+other = "不要下载来历不明的软件，不要忽略安全软件的提醒。"
+
+[go_noscript]
+other = "需要启用 JavaScript 才能解析目标地址；本页不会自动跳转。"
+
+[go_cannot_resolve]
+other = "无法解析目标地址"
+
+[go_error_empty]
+other = "未指定重定向目标。"
+
+[go_error_blank]
+other = "目标地址为空。"
+
+[go_error_unsupported]
+other = "出于安全考虑，不支持跳转到该类型的链接。"
+
+[go_error_no_host]
+other = "目标地址缺少域名。"
+
+[go_error_invalid]
+other = "目标地址无效或已损坏。"

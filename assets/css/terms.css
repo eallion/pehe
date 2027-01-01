@@ -1,0 +1,118 @@
+@charset "UTF-8";
+
+.terms-page {
+	--terms-border: #e4e4e7;
+	--terms-border-strong: #d4d4d8;
+	--terms-muted: #71717a;
+	--terms-surface: #fafafa;
+	--terms-ink: #27272a;
+	max-width: none;
+	padding-bottom: 3rem;
+	color: var(--terms-ink);
+}
+
+html.dark .terms-page {
+	--terms-border: #373e47;
+	--terms-border-strong: #444c56;
+	--terms-muted: #768390;
+	--terms-surface: #1c2128;
+	--terms-ink: #adbac7;
+}
+
+.terms-page .terms-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	padding-bottom: 1.25rem;
+	margin-bottom: 0;
+	border-bottom: 1px solid var(--terms-border);
+}
+
+.terms-page .terms-header h1 {
+	margin: 0;
+}
+
+.terms-page .terms-header-meta {
+	margin: 0;
+	color: var(--terms-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.terms-page .terms-section {
+	margin-top: 2rem;
+}
+
+.terms-page .terms-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+	border-top: 1px solid var(--terms-border);
+	border-left: 1px solid var(--terms-border);
+}
+
+.terms-page .terms-item {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	min-width: 0;
+	padding: 0.8rem 1rem;
+	border-right: 1px solid var(--terms-border);
+	border-bottom: 1px solid var(--terms-border);
+	color: var(--terms-ink);
+	text-decoration: none;
+}
+
+.terms-page .terms-item:hover,
+.terms-page .terms-item:focus-visible {
+	background: var(--terms-surface);
+}
+
+.terms-page .terms-item:focus-visible {
+	outline: 1px solid var(--terms-border-strong);
+	outline-offset: -1px;
+}
+
+.terms-page .terms-name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.terms-page .terms-count {
+	flex: none;
+	color: var(--terms-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.terms-page .terms-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.5rem;
+	margin-top: 2rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--terms-border);
+	color: var(--terms-muted);
+}
+
+.terms-page .terms-pagination a {
+	color: var(--terms-muted);
+	text-decoration: none;
+}
+
+.terms-page .terms-pagination a:hover,
+.terms-page .terms-pagination a:focus-visible {
+	color: var(--terms-ink);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.terms-page .terms-page-status {
+	font-variant-numeric: tabular-nums;
+}
+
+.terms-page .terms-page-disabled {
+	opacity: 0.45;
+}
