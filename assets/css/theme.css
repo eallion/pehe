@@ -12,38 +12,26 @@
   }
 }
 
-/* 添加代码块高亮样式 */
-html:not(.dark) .chroma,
-html:not(.dark) .chroma * {
-  /* GitHub Light */
-  color: var(--color-gh-text-primary);
-  background-color: var(--color-gh-bg-primary);
-}
-
-html.dark .chroma,
-html.dark .chroma * {
-  /* GitHub Dark Dimmed */
-  color: var(--color-text-dimmed-highlight);
-  background-color: var(--color-bg-dimmed-primary);
-}
-
-/* Tailwindcss Custom */
-/* 关键：只选择不是 <pre> 标签的直接子元素的 <code> */
+/* Tailwindcss Custom: GitHub Light / GitHub Dark Dimmed inline code */
+/* 关键：只选择不是 pre 直接子元素的 code */
 .prose code:not(pre > code) {
-  background-color: rgba(175, 184, 193, 0.2);
-  color: inherit;
+  margin: 0;
+  padding: 0.2em 0.4em;
   border: 0;
   border-radius: 6px;
-  padding: 0.2em 0.4em;
-  font-size: 0.85em;
-  line-height: normal;
+  background-color: var(--color-gh-inline-bg-primary, #818b981f);
+  color: inherit;
+  font-size: 85%;
+  font-weight: 400;
+  line-height: inherit;
+  white-space: break-spaces;
   display: inline;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .dark .prose code:not(pre > code) {
-  background-color: rgba(110, 118, 129, 0.4);
-  color: var(--color-text-dimmed-highlight);
+  background-color: var(--color-gh-inline-bg-dimmed, #656c7633);
+  color: inherit;
   border: 0;
 }
 

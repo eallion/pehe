@@ -70,10 +70,17 @@
   --color-border-dimmed-secondary: #373e47;/* border-muted */
   --color-border-dimmed-subtle: #cdd9e51a; /* border-subtle */
 
-  /* Additional colors found in code */
+  /* GitHub Light / GitHub Dark Dimmed code palette */
   --color-gh-bg-primary: #f6f8fa;
-  --color-gh-text-primary: #24292f;
-  --color-gh-border-primary: #d0d7de;
+  --color-gh-text-primary: #1f2328;
+  --color-gh-text-muted: #59636e;
+  --color-gh-border-primary: #d1d9e0;
+  --color-gh-inline-bg-primary: #818b981f;
+  --color-gh-bg-dimmed: #262c36;
+  --color-gh-text-dimmed: #d1d7e0;
+  --color-gh-text-muted-dimmed: #9198a1;
+  --color-gh-border-dimmed: #3d444d;
+  --color-gh-inline-bg-dimmed: #656c7633;
   --color-text-dimmed-highlight: #d1d7e0;
 
   /* Hero / article banner light palette & accent */

@@ -2,7 +2,7 @@
 
 .pehe-code-block {
   position: relative;
-  margin-block: 1.75em;
+  margin-block: 1rem;
   display: block;
 }
 
@@ -10,24 +10,52 @@
   min-width: 0;
 }
 
+/* GitHub Light code blocks */
+.prose pre,
 .pehe-code-block pre {
-  margin: 0;
   padding: 16px;
-  padding-inline-end: 3.25rem;
-  border: 1px solid var(--color-gh-border-primary, #d0d7de);
+  border: 0;
   border-radius: 6px;
   background-color: var(--color-gh-bg-primary, #f6f8fa);
-  font-size: 0.85em;
+  color: var(--color-gh-text-primary, #1f2328);
+  font-size: 85%;
   line-height: 1.45;
   overflow-x: auto;
+  overflow-wrap: normal;
   scrollbar-width: thin;
-  scrollbar-color: #d0d7de transparent;
+  scrollbar-color: var(--color-gh-border-primary, #d1d9e0) transparent;
 }
 
+.prose pre {
+  margin: 0 0 1rem;
+}
+
+.prose pre code {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  white-space: pre;
+  display: inline;
+  overflow: visible;
+  overflow-wrap: normal;
+}
+
+.pehe-code-block pre {
+  margin: 0;
+}
+
+/* GitHub Dark Dimmed code blocks */
+.dark .prose pre,
 .dark .pehe-code-block pre {
-  border-color: var(--color-border-dimmed-primary, #444c56);
-  background-color: var(--color-bg-dimmed-primary, #22272e);
-  scrollbar-color: #444c56 transparent;
+  background-color: var(--color-gh-bg-dimmed, #262c36);
+  color: var(--color-gh-text-dimmed, #d1d7e0);
+  scrollbar-color: var(--color-gh-border-dimmed, #3d444d) transparent;
 }
 
 .pehe-code-block pre::-webkit-scrollbar {
@@ -39,12 +67,12 @@
 }
 
 .pehe-code-block pre::-webkit-scrollbar-thumb {
-  background-color: #d0d7de;
+  background-color: var(--color-gh-border-primary, #d1d9e0);
   border-radius: 9999px;
 }
 
 .dark .pehe-code-block pre::-webkit-scrollbar-thumb {
-  background-color: #444c56;
+  background-color: var(--color-gh-border-dimmed, #3d444d);
 }
 
 .pehe-code-copy {
@@ -63,30 +91,30 @@
   min-block-size: 2rem;
   padding: 0.375rem;
   border-radius: 6px;
-  border: 1px solid var(--color-gh-border-primary, #d0d7de);
+  border: 1px solid var(--color-gh-border-primary, #d1d9e0);
   background-color: rgba(255, 255, 255, 0.92);
-  color: #57606a;
+  color: var(--color-gh-text-muted, #59636e);
   cursor: pointer;
   user-select: none;
   transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .dark .pehe-code-copy-btn {
-  border-color: var(--color-border-dimmed-primary, #444c56);
-  background-color: rgba(34, 39, 46, 0.92);
-  color: #8b98a5;
+  border-color: var(--color-gh-border-dimmed, #3d444d);
+  background-color: rgba(33, 40, 48, 0.92);
+  color: var(--color-gh-text-muted-dimmed, #9198a1);
 }
 
 .pehe-code-copy-btn:hover {
-  color: var(--color-gh-text-primary, #24292f);
-  background-color: #ffffff;
-  border-color: #afb8c1;
+  color: var(--color-gh-text-primary, #1f2328);
+  background-color: var(--color-gh-bg-primary, #f6f8fa);
+  border-color: var(--color-gh-border-primary, #d1d9e0);
 }
 
 .dark .pehe-code-copy-btn:hover {
-  color: var(--color-text-dimmed-primary, #adbac7);
-  background-color: var(--color-bg-dimmed-secondary, #2d333b);
-  border-color: #768390;
+  color: var(--color-gh-text-dimmed, #d1d7e0);
+  background-color: var(--color-gh-bg-dimmed, #262c36);
+  border-color: var(--color-gh-border-dimmed, #3d444d);
 }
 
 .pehe-code-copy-btn:focus-visible {
