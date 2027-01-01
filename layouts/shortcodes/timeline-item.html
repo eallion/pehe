@@ -1,4 +1,4 @@
-{{- $index := .Get "index" | default 0 -}}
+{{- $index := add .Ordinal 1 -}}
 {{- $date := .Get "date" -}}
 {{- $title := .Get "title" -}}
 {{- $content := .Inner -}}
