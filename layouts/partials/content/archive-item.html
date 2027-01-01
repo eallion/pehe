@@ -67,7 +67,7 @@
 
 	<div class="flex-1 min-w-0">
 		<time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}" class="text-sm text-zinc-500 dark:text-text-dimmed-secondary">
-			{{ .Date.Format "Jan 02, 2006" }}
+			{{ .Date.Format (site.Params.dateFormat | default "Jan 2, 2006") }}
 		</time>
 
 		<h3 class="mt-2 text-lg font-bold text-zinc-900 dark:text-text-dimmed-primary group-hover:text-blue-600 transition-colors duration-200">

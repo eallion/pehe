@@ -11,13 +11,8 @@
 /* LineNumbersTable */ html:not(.dark) .chroma .lnt { display:flex;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#59636e }
 /* LineNumbers */ html:not(.dark) .chroma .ln { white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#59636e }
 /* Line */ html:not(.dark) .chroma .line { display:flex }
-/* Keyword */ html:not(.dark) .chroma .k { color:#cf222e }
-/* Keyword */ html:not(.dark) .chroma .kd { color:#cf222e }
-/* Keyword */ html:not(.dark) .chroma .kn { color:#cf222e }
-/* Keyword */ html:not(.dark) .chroma .kr { color:#cf222e }
-/* Keyword */ html:not(.dark) .chroma .kt { color:#cf222e }
-/* KeywordConstant */ html:not(.dark) .chroma .kc { color:#0550ae }
-/* KeywordConstant */ html:not(.dark) .chroma .kp { color:#0550ae }
+/* Keyword */ html:not(.dark) .chroma .k, html:not(.dark) .chroma .kd, html:not(.dark) .chroma .kn, html:not(.dark) .chroma .kr, html:not(.dark) .chroma .kt { color:#cf222e }
+/* KeywordConstant */ html:not(.dark) .chroma .kc, html:not(.dark) .chroma .kp { color:#0550ae }
 /* NameAttribute */ html:not(.dark) .chroma .na { color:#1f2328 }
 /* NameClass */ html:not(.dark) .chroma .nc { color:#6639ba }
 /* NameConstant */ html:not(.dark) .chroma .no { color:#0550ae }
@@ -31,47 +26,15 @@
 /* NameTag */ html:not(.dark) .chroma .nt { color:#0550ae }
 /* NameBuiltin */ html:not(.dark) .chroma .nb { color:#6639ba }
 /* NameBuiltinPseudo */ html:not(.dark) .chroma .bp { color:#1f2328 }
-/* NameVariable */ html:not(.dark) .chroma .nv { color:#953800 }
-/* NameVariable */ html:not(.dark) .chroma .vc { color:#953800 }
-/* NameVariable */ html:not(.dark) .chroma .vg { color:#953800 }
-/* NameVariable */ html:not(.dark) .chroma .vi { color:#953800 }
-/* NameVariable */ html:not(.dark) .chroma .vm { color:#953800 }
-/* NameFunction */ html:not(.dark) .chroma .nf { color:#6639ba }
-/* NameFunction */ html:not(.dark) .chroma .fm { color:#6639ba }
+/* NameVariable */ html:not(.dark) .chroma .nv, html:not(.dark) .chroma .vc, html:not(.dark) .chroma .vg, html:not(.dark) .chroma .vi, html:not(.dark) .chroma .vm { color:#953800 }
+/* NameFunction */ html:not(.dark) .chroma .nf, html:not(.dark) .chroma .fm { color:#6639ba }
 /* Literal */ html:not(.dark) .chroma .l { color:#0a3069 }
 /* LiteralDate */ html:not(.dark) .chroma .ld { color:#0550ae }
-/* LiteralString */ html:not(.dark) .chroma .s { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .sa { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .sb { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .sc { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .dl { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .sd { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .s2 { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .se { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .sh { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .si { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .sx { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .sr { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .s1 { color:#0a3069 }
-/* LiteralString */ html:not(.dark) .chroma .ss { color:#0a3069 }
-/* LiteralNumber */ html:not(.dark) .chroma .m { color:#0550ae }
-/* LiteralNumber */ html:not(.dark) .chroma .mb { color:#0550ae }
-/* LiteralNumber */ html:not(.dark) .chroma .mf { color:#0550ae }
-/* LiteralNumber */ html:not(.dark) .chroma .mh { color:#0550ae }
-/* LiteralNumber */ html:not(.dark) .chroma .mi { color:#0550ae }
-/* LiteralNumber */ html:not(.dark) .chroma .il { color:#0550ae }
-/* LiteralNumber */ html:not(.dark) .chroma .mo { color:#0550ae }
-/* Operator */ html:not(.dark) .chroma .o { color:#0550ae }
-/* Operator */ html:not(.dark) .chroma .ow { color:#0550ae }
-/* Operator */ html:not(.dark) .chroma .or { color:#0550ae }
+/* LiteralString */ html:not(.dark) .chroma .s, html:not(.dark) .chroma .sa, html:not(.dark) .chroma .sb, html:not(.dark) .chroma .sc, html:not(.dark) .chroma .dl, html:not(.dark) .chroma .sd, html:not(.dark) .chroma .s2, html:not(.dark) .chroma .se, html:not(.dark) .chroma .sh, html:not(.dark) .chroma .si, html:not(.dark) .chroma .sx, html:not(.dark) .chroma .sr, html:not(.dark) .chroma .s1, html:not(.dark) .chroma .ss { color:#0a3069 }
+/* LiteralNumber */ html:not(.dark) .chroma .m, html:not(.dark) .chroma .mb, html:not(.dark) .chroma .mf, html:not(.dark) .chroma .mh, html:not(.dark) .chroma .mi, html:not(.dark) .chroma .il, html:not(.dark) .chroma .mo { color:#0550ae }
+/* Operator */ html:not(.dark) .chroma .o, html:not(.dark) .chroma .ow, html:not(.dark) .chroma .or { color:#0550ae }
 /* Punctuation */ html:not(.dark) .chroma .p { color:#1f2328 }
-/* Comment */ html:not(.dark) .chroma .c { color:#59636e }
-/* Comment */ html:not(.dark) .chroma .ch { color:#59636e }
-/* Comment */ html:not(.dark) .chroma .cm { color:#59636e }
-/* Comment */ html:not(.dark) .chroma .c1 { color:#59636e }
-/* Comment */ html:not(.dark) .chroma .cs { color:#59636e }
-/* Comment */ html:not(.dark) .chroma .cp { color:#59636e }
-/* Comment */ html:not(.dark) .chroma .cpf { color:#59636e }
+/* Comment */ html:not(.dark) .chroma .c, html:not(.dark) .chroma .ch, html:not(.dark) .chroma .cm, html:not(.dark) .chroma .c1, html:not(.dark) .chroma .cs, html:not(.dark) .chroma .cp, html:not(.dark) .chroma .cpf { color:#59636e }
 /* GenericDeleted */ html:not(.dark) .chroma .gd { color:#82071e;background-color:#ffebe9 }
 /* GenericEmph */ html:not(.dark) .chroma .ge { color:#1f2328;font-style:italic }
 /* GenericError */ html:not(.dark) .chroma .gr { color:#d1242f }
@@ -96,13 +59,8 @@
 /* LineNumbersTable */ html.dark .chroma .lnt { display:flex;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#9198a1 }
 /* LineNumbers */ html.dark .chroma .ln { white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#9198a1 }
 /* Line */ html.dark .chroma .line { display:flex }
-/* Keyword */ html.dark .chroma .k { color:#f47067 }
-/* Keyword */ html.dark .chroma .kd { color:#f47067 }
-/* Keyword */ html.dark .chroma .kn { color:#f47067 }
-/* Keyword */ html.dark .chroma .kr { color:#f47067 }
-/* Keyword */ html.dark .chroma .kt { color:#f47067 }
-/* KeywordConstant */ html.dark .chroma .kc { color:#6cb6ff }
-/* KeywordConstant */ html.dark .chroma .kp { color:#6cb6ff }
+/* Keyword */ html.dark .chroma .k, html.dark .chroma .kd, html.dark .chroma .kn, html.dark .chroma .kr, html.dark .chroma .kt { color:#f47067 }
+/* KeywordConstant */ html.dark .chroma .kc, html.dark .chroma .kp { color:#6cb6ff }
 /* NameAttribute */ html.dark .chroma .na { color:#f0f6fc }
 /* NameClass */ html.dark .chroma .nc { color:#dcbdfb }
 /* NameConstant */ html.dark .chroma .no { color:#6cb6ff }
@@ -116,47 +74,15 @@
 /* NameTag */ html.dark .chroma .nt { color:#8ddb8c }
 /* NameBuiltin */ html.dark .chroma .nb { color:#dcbdfb }
 /* NameBuiltinPseudo */ html.dark .chroma .bp { color:#f0f6fc }
-/* NameVariable */ html.dark .chroma .nv { color:#f69d50 }
-/* NameVariable */ html.dark .chroma .vc { color:#f69d50 }
-/* NameVariable */ html.dark .chroma .vg { color:#f69d50 }
-/* NameVariable */ html.dark .chroma .vi { color:#f69d50 }
-/* NameVariable */ html.dark .chroma .vm { color:#f69d50 }
-/* NameFunction */ html.dark .chroma .nf { color:#dcbdfb }
-/* NameFunction */ html.dark .chroma .fm { color:#dcbdfb }
+/* NameVariable */ html.dark .chroma .nv, html.dark .chroma .vc, html.dark .chroma .vg, html.dark .chroma .vi, html.dark .chroma .vm { color:#f69d50 }
+/* NameFunction */ html.dark .chroma .nf, html.dark .chroma .fm { color:#dcbdfb }
 /* Literal */ html.dark .chroma .l { color:#96d0ff }
 /* LiteralDate */ html.dark .chroma .ld { color:#6cb6ff }
-/* LiteralString */ html.dark .chroma .s { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .sa { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .sb { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .sc { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .dl { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .sd { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .s2 { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .se { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .sh { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .si { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .sx { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .sr { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .s1 { color:#96d0ff }
-/* LiteralString */ html.dark .chroma .ss { color:#96d0ff }
-/* LiteralNumber */ html.dark .chroma .m { color:#6cb6ff }
-/* LiteralNumber */ html.dark .chroma .mb { color:#6cb6ff }
-/* LiteralNumber */ html.dark .chroma .mf { color:#6cb6ff }
-/* LiteralNumber */ html.dark .chroma .mh { color:#6cb6ff }
-/* LiteralNumber */ html.dark .chroma .mi { color:#6cb6ff }
-/* LiteralNumber */ html.dark .chroma .il { color:#6cb6ff }
-/* LiteralNumber */ html.dark .chroma .mo { color:#6cb6ff }
-/* Operator */ html.dark .chroma .o { color:#6cb6ff }
-/* Operator */ html.dark .chroma .ow { color:#6cb6ff }
-/* Operator */ html.dark .chroma .or { color:#6cb6ff }
+/* LiteralString */ html.dark .chroma .s, html.dark .chroma .sa, html.dark .chroma .sb, html.dark .chroma .sc, html.dark .chroma .dl, html.dark .chroma .sd, html.dark .chroma .s2, html.dark .chroma .se, html.dark .chroma .sh, html.dark .chroma .si, html.dark .chroma .sx, html.dark .chroma .sr, html.dark .chroma .s1, html.dark .chroma .ss { color:#96d0ff }
+/* LiteralNumber */ html.dark .chroma .m, html.dark .chroma .mb, html.dark .chroma .mf, html.dark .chroma .mh, html.dark .chroma .mi, html.dark .chroma .il, html.dark .chroma .mo { color:#6cb6ff }
+/* Operator */ html.dark .chroma .o, html.dark .chroma .ow, html.dark .chroma .or { color:#6cb6ff }
 /* Punctuation */ html.dark .chroma .p { color:#d1d7e0 }
-/* Comment */ html.dark .chroma .c { color:#9198a1 }
-/* Comment */ html.dark .chroma .ch { color:#9198a1 }
-/* Comment */ html.dark .chroma .cm { color:#9198a1 }
-/* Comment */ html.dark .chroma .c1 { color:#9198a1 }
-/* Comment */ html.dark .chroma .cs { color:#9198a1 }
-/* Comment */ html.dark .chroma .cp { color:#9198a1 }
-/* Comment */ html.dark .chroma .cpf { color:#9198a1 }
+/* Comment */ html.dark .chroma .c, html.dark .chroma .ch, html.dark .chroma .cm, html.dark .chroma .c1, html.dark .chroma .cs, html.dark .chroma .cp, html.dark .chroma .cpf { color:#9198a1 }
 /* GenericDeleted */ html.dark .chroma .gd { color:#ffd8d3;background-color:#78191b }
 /* GenericEmph */ html.dark .chroma .ge { color:#f0f6fc;font-style:italic }
 /* GenericError */ html.dark .chroma .gr { color:#e5534b }

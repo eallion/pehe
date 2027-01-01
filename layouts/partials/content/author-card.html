@@ -3,12 +3,22 @@
 {{- if not $authorData -}}
 	{{- $authorData = index hugo.Data.authors .Site.Params.author.name -}}
 {{- end -}}
-{{- $author := .Site.Params.Author -}}
+{{- $author := .Site.Params.author -}}
 {{- $name := $authorData.name | default $author.name | default .Site.Title -}}
-{{- $avatar := $authorData.image | default $author.avatar | default .Site.Params.logo -}}
-{{- $headline := $authorData.headline | default "" -}}
+{{- $avatar := $authorData.image | default $author.image | default $author.avatar | default .Site.Params.logo -}}
+{{- $headline := $authorData.headline | default $author.headline | default "" -}}
 {{- $id := $authorData.id | default $author.id | default "" -}}
-{{- $social := $authorData.social | default $author.social -}}
+{{- $email := $authorData.email | default $author.email | default "" -}}
+{{- $social := $authorData.social | default $author.social | default (slice) -}}
+{{- $hasEmail := false -}}
+{{- range $social -}}
+	{{- range $platform, $link := . -}}
+		{{- if eq (lower $platform) "email" -}}{{- $hasEmail = true -}}{{- end -}}
+	{{- end -}}
+{{- end -}}
+{{- if and $email (not $hasEmail) -}}
+	{{- $social = $social | append (dict "email" $email) -}}
+{{- end -}}
 {{- $cc := .Site.Params.creativecommons | default "by-sa" -}}
 {{- $ccUrl := printf "https://creativecommons.org/licenses/%s/4.0/deed.zh-hans" $cc -}}
 {{- $ccText := printf "CC %s 4.0" (upper $cc) -}}

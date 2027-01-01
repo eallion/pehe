@@ -53,6 +53,10 @@
 <!-- Dynamic description for SEO -->
 {{- $description := partial "head/description.html" . -}}
 <meta name="description" content="{{ $description }}">
+<!-- Site-wide keywords for SEO -->
+{{- with site.Params.keywords }}
+<meta name="keywords" content="{{ delimit . ", " }}">
+{{- end }}
 
 <!-- Canonical -->
 <link rel="canonical" href="{{ .Permalink }}" />
@@ -107,7 +111,10 @@
 {{- range $entries }}
 	{{- $entry := . }}
 	{{- with index $verification $entry.key }}
-		<meta name="{{ $entry.name }}" content="{{ . }}">
+		{{- $value := . | strings.TrimSpace }}
+		{{- with $value }}
+			<meta name="{{ $entry.name }}" content="{{ . }}">
+		{{- end }}
 	{{- end }}
 {{- end }}
 

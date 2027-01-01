@@ -5,26 +5,11 @@
 
 	<section class="ds-hero-feature-card block md:flex relative group p-6 lg:p-10 space-y-6 md:space-x-6 bg-zinc-100 dark:bg-bg-dimmed-secondary border border-black/5 dark:border-white/8 rounded-3xl max-md:p-4 shadow-lg dark:shadow-black/50 transition duration-400 hover:bg-blue-100 dark:hover:bg-bg-dimmed-subtle hover:border-accent/35 hover:-translate-y-0.5">
 		<figure class="basis-1/2 w-full aspect-video overflow-hidden rounded-2xl relative">
-			{{- $defaultImgUrl := .Site.Params.defaultFeature }}
-			{{- $imgUrl := $defaultImgUrl }}
-
-			{{- /* 1. 检查 frontmatter 中是否有 image 字段 */}}
-			{{- if .Params.image }}
-				{{- $rawUrl := .Params.image }}
-
-				{{- /* 2. 判断是否是外部 HTTP/HTTPS 链接 */}}
-				{{- if or (strings.HasPrefix $rawUrl "http:") (strings.HasPrefix $rawUrl "https:") }}
-					{{- $imgUrl = $rawUrl }}
-				{{- end }}
-				{{- /* 3. 如果是站内链接或无效链接，则 $imgUrl 保持为默认图片 URL */}}
-			{{- end }}
-
-			{{- $isLocal := false -}}
-			{{- if .Params.image }}
-				{{- if not (or (strings.HasPrefix .Params.image "http:") (strings.HasPrefix .Params.image "https:")) }}
-					{{- $isLocal = true }}
-				{{- end }}
-			{{- end }}
+			{{- partial "cover-image.html" (dict
+				"page" .
+				"class" "h-full w-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
+				"sizes" "(min-width: 1024px) 600px, (min-width: 768px) 50vw, 100vw"
+			) -}}
 
 			{{- /* 计算文章作者 id（优先使用 frontmatter.author(s)，否则使用站点默认 Author.id） */}}
 			{{- $authorID := "" -}}
@@ -39,45 +24,6 @@
 			{{- else if .Site.Params.author.id -}}
 				{{- $authorID = .Site.Params.author.id -}}
 			{{- end -}}
-
-			{{- if $isLocal }}
-				{{- with $img := resources.Get .Params.image }}
-					{{- $img := $img.Resize "1200x" }}
-					<img loading="lazy" decoding="async"
-						class="h-full w-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
-						src="{{ $img.RelPermalink }}"
-						alt="{{ $.Name }}" width="{{ $img.Width }}" height="{{ $img.Height }}">
-				{{- end }}
-			{{- else }}
-				{{- $format := "avif" -}}
-				{{- $altFormat := "webp" -}}
-				{{- $style := "" -}}
-				{{- $altStyle := "" -}}
-				{{- if site.Params.StyleName }}
-					{{- $format = default $format site.Params.StyleName.format }}
-					{{- $altFormat = default $altFormat site.Params.StyleName.alt_format }}
-					{{- $style = site.Params.StyleName.featured }}
-					{{- $altStyle = site.Params.StyleName.alt_featured }}
-				{{- end }}
-
-				<picture>
-					{{- if and (ne $imgUrl "") (ne $style "") }}
-						<source srcset="{{ printf "%s%s%s" $imgUrl site.Params.StyleName.delimiter $style }}" type="image/{{ $format }}">
-					{{- end }}
-					{{- if and (ne $imgUrl "") (ne $altStyle "") }}
-						<source srcset="{{ printf "%s%s%s" $imgUrl site.Params.StyleName.delimiter $altStyle }}" type="image/{{ $altFormat }}">
-					{{- end }}
-
-					{{- $fallback := $imgUrl -}}
-					{{- if eq $fallback "" }}
-						{{- $fallback = .Site.Params.defaultFeature -}}
-					{{- end }}
-					<img loading="lazy" decoding="async"
-						class="h-full w-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
-						src="{{ $fallback }}"
-						alt="{{ $.Name }}">
-				</picture>
-			{{- end }}
 
 			{{- /* 覆盖层：在图片上居中显示标题与作者 id */}}
 			<div class="absolute inset-0 z-20 bg-black/40 bg-radial from-black/35 to-transparent group-hover:bg-black/50 transition-colors duration-500 pointer-events-none"></div>
@@ -94,7 +40,7 @@
 		<div class="basis-1/2 self-center flex flex-col min-w-0">
 			<div class="flex items-center gap-2.5 mb-3.5">
 				<span class="inline-flex items-center px-2.5 py-1.25 rounded-full border border-accent/30 bg-accent/10 text-xs font-semibold leading-none tracking-wider text-blue-500 dark:border-accent/35 dark:bg-accent/10 dark:text-blue-300">{{ $featureBadge }}</span>
-				<time class="text-sm text-ink-muted dark:text-text-dimmed-secondary" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}">{{ .Date.Format "Jan 02, 2006" }}</time>
+				<time class="text-sm text-ink-muted dark:text-text-dimmed-secondary" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" | safeHTML }}">{{ .Date.Format (site.Params.dateFormat | default "Jan 2, 2006") }}</time>
 			</div>
 			<h2 class="m-0 font-bold leading-tight tracking-tight text-ink dark:text-text-dimmed-primary">
 				<a class="insert-link" href="{{ .RelPermalink }}">{{- partial "title.html" . -}}</a></h2>

@@ -36,7 +36,7 @@
 		<div class="ds-article-banner__identity -mt-8 mb-9 flex items-stretch gap-3">
 			<img class="ds-article-banner__avatar h-16 w-16 shrink-0 rounded-full border-3 border-white bg-white object-cover shadow-md dark:border-bg-dimmed-secondary dark:bg-bg-dimmed-secondary dark:shadow-black/40" width="64" height="64" loading="lazy" decoding="async"
 				alt="{{ $author.name | default .Site.Title }}"
-				src="{{ with $author.avatar }}{{ . }}{{ else }}{{ .Site.Params.logo }}{{ end }}">
+				src="{{ with $author.image }}{{ . }}{{ else }}{{ with $author.avatar }}{{ . }}{{ else }}{{ .Site.Params.logo }}{{ end }}{{ end }}">
 			<div class="ds-article-banner__meta flex min-h-16 min-w-0 flex-1 flex-col justify-between gap-2 pt-1">
 				<div class="ds-article-banner__name flex items-center text-ink dark:text-text-dimmed-highlight">
 					{{- with $author.svg -}}

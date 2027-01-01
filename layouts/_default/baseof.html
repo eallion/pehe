@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ or site.Language.Locale site.Language.Lang }}" dir="{{ or site.Language.Direction `ltr` }}">
+<html lang="{{ or site.Language.Locale site.Language.Lang }}" dir="{{ if site.Params.rtl }}rtl{{ else }}{{ or site.Language.Direction `ltr` }}{{ end }}">
 	<head>
 		{{ partial "head.html" . }}
 	</head>

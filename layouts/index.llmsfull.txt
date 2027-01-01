@@ -10,26 +10,26 @@
 {{ end }}
 
 {{- $mainSections := site.Params.mainSections | default (slice "posts" "blog") -}}
-{{- $posts := where .Site.RegularPages "Section" "in" $mainSections -}}
+{{- $posts := where site.RegularPages "Section" "in" $mainSections -}}
 {{- if not $posts -}}
-  {{- $posts = where .Site.RegularPages "Type" "in" $mainSections -}}
+  {{- $posts = where site.RegularPages "Type" "in" $mainSections -}}
 {{- end -}}
 {{- if not $posts -}}
-  {{- $posts = where .Site.RegularPages "Type" "post" -}}
+  {{- $posts = where site.RegularPages "Type" "post" -}}
 {{- end -}}
 {{- if not $posts -}}
-  {{- $posts = .Site.RegularPages -}}
+  {{- $posts = site.RegularPages -}}
 {{- end -}}
 {{- if $posts }}
 
 ## Articles
 
-{{ range $posts -}}
-"""""
-# [{{ replace (replace .Title "[" "\\[") "]" "\\]" }}]({{ .Permalink }}):
-
-{{ .RawContent | chomp }}
-"""""
-
-{{ end }}
+{{ $blocks := slice -}}
+{{- range $posts -}}
+  {{- $title := replace (replace .Title "[" "\\[") "]" "\\]" -}}
+  {{- $content := .RawContent | replaceRE "(?s)\\{\\{[<%].*?[>%]\\}\\}" "" | replaceRE "\\n{3,}" "\n\n" | strings.TrimSpace -}}
+  {{- $block := printf "\"\"\"\"\"\n# [%s](%s):\n\n%s\n\"\"\"\"\"" $title .Permalink $content -}}
+  {{- $blocks = $blocks | append $block -}}
+{{- end }}
+{{ delimit $blocks "\n\n" }}
 {{- end }}

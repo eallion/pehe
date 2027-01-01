@@ -9,7 +9,7 @@
 	{{ if $authorData.image }}
 		<img class="w-20 h-20 rounded-full" src="{{ $authorData.image }}" alt="{{ $authorData.name | default "作者" }}">
 	{{ else }}
-		<img class="w-20 h-20 rounded-full" src="{{ .Site.Params.Author.avatar }}" alt="{{ $authorData.name | default "作者" }}">
+		<img class="w-20 h-20 rounded-full" src="{{ .Site.Params.author.image | default .Site.Params.author.avatar }}" alt="{{ $authorData.name | default "作者" }}">
 	{{ end }}
 
 	<h2 class="text-xl font-bold my-4">本文作者：{{ $authorData.name | default .Site.Params.Author.name }}</h2>

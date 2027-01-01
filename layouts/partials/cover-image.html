@@ -1,0 +1,180 @@
+{{- /* 封面图 partial：仅用于首页 hero 与相关阅读卡片
+  规则：
+  1. 读取封面：featured 字符串优先；featured 为布尔时回退 image；再回退 defaultFeature
+  2. 本地路径：Hugo 资源处理（assets/ 或 page bundle），static/ 则直出
+  3. 远程 URL：默认按 coverImage.provider 拼宽度参数；第三方图床、带 query/fragment 的 URL 原样输出
+  4. coverImage.enabled=false 时不拼 provider 参数，远程原图输出
+*/ -}}
+{{- $page := .page -}}
+{{- $class := .class | default "" -}}
+{{- $style := .style | default "" -}}
+{{- $sizes := .sizes | default "100vw" -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- $decoding := .decoding | default "async" -}}
+{{- $alt := .alt | default $page.Name -}}
+
+{{- $cfg := site.Params.coverImage | default dict -}}
+{{- $enabled := false -}}
+{{- if isset $cfg "enabled" -}}
+	{{- $enabled = $cfg.enabled -}}
+{{- else if isset $cfg "enable" -}}
+	{{- $enabled = $cfg.enable -}}
+{{- end -}}
+{{- $provider := lower (printf "%v" ($cfg.provider | default "")) -}}
+{{- $widths := slice 320 640 960 1280 1600 -}}
+{{- $quality := 82 -}}
+{{- $format := "webp" -}}
+
+{{- /* 读取封面地址：兼容旧 frontmatter（featured 为布尔、封面在 image） */ -}}
+{{- $cover := "" -}}
+{{- with $page.Params.featured -}}
+	{{- if eq (printf "%T" .) "string" -}}
+		{{- $cover = trim . " " -}}
+	{{- end -}}
+{{- end -}}
+{{- if eq $cover "" -}}
+	{{- with $page.Params.image -}}
+		{{- if eq (printf "%T" .) "string" -}}
+			{{- $cover = trim . " " -}}
+		{{- end -}}
+	{{- end -}}
+{{- end -}}
+{{- $defaultFeature := site.Params.defaultFeature | default "" -}}
+{{- if eq $cover "" -}}
+	{{- $cover = $defaultFeature -}}
+{{- end -}}
+
+{{- /* 判断是否本地路径 */ -}}
+{{- $isLocal := and (ne $cover "") (not (or (strings.HasPrefix $cover "http:") (strings.HasPrefix $cover "https:") (strings.HasPrefix $cover "//"))) -}}
+
+{{- $res := false -}}
+{{- $localStatic := false -}}
+{{- if $isLocal -}}
+	{{- $res = $page.Resources.Get $cover -}}
+	{{- if not $res -}}
+		{{- $res = resources.Get $cover -}}
+	{{- end -}}
+	{{- if not $res -}}
+		{{- if os.FileExists (path.Join "static" $cover) -}}
+			{{- $localStatic = true -}}
+		{{- else -}}
+			{{- /* 本地文件不存在：回退 defaultFeature */ -}}
+			{{- $cover = $defaultFeature -}}
+			{{- $isLocal = false -}}
+		{{- end -}}
+	{{- end -}}
+{{- end -}}
+
+{{- if $isLocal -}}
+	{{- if $res -}}
+		{{- if reflect.IsImageResourceProcessable $res -}}
+			{{- $srcset := slice -}}
+			{{- range $w := $widths -}}
+				{{- if le $w $res.Width -}}
+					{{- $variant := $res.Process (printf "resize %dx %s q%d" $w $format $quality) -}}
+					{{- $srcset = $srcset | append (printf "%s %dw" $variant.RelPermalink $w) -}}
+				{{- end -}}
+			{{- end -}}
+			{{- if gt (len $srcset) 0 -}}
+				<picture>
+					<source type="image/{{ $format }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}">
+					<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+						{{- with $class }} class="{{ . }}"{{ end }}
+						{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+						src="{{ $res.RelPermalink }}"
+						alt="{{ $alt }}" width="{{ $res.Width }}" height="{{ $res.Height }}">
+				</picture>
+			{{- else -}}
+				<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+					{{- with $class }} class="{{ . }}"{{ end }}
+					{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+					src="{{ $res.RelPermalink }}"
+					alt="{{ $alt }}" width="{{ $res.Width }}" height="{{ $res.Height }}">
+			{{- end -}}
+		{{- else -}}
+			<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+				{{- with $class }} class="{{ . }}"{{ end }}
+				{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+				src="{{ $res.RelPermalink }}"
+				alt="{{ $alt }}">
+		{{- end -}}
+	{{- else if $localStatic -}}
+		<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+			{{- with $class }} class="{{ . }}"{{ end }}
+			{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+			src="{{ $cover | relURL }}"
+			alt="{{ $alt }}">
+	{{- end -}}
+{{- else -}}
+	{{- $remote := $cover -}}
+	{{- if ne $remote "" -}}
+		{{- /* 去掉旧 StyleName 后缀，避免与又拍 ! 分隔符冲突 */ -}}
+		{{- $remote = replaceRE `(?i)!hugo[^/?#]*$` "" $remote -}}
+	{{- end -}}
+
+	{{- /* 需要跳过的第三方图床 */ -}}
+	{{- $bypass := false -}}
+	{{- if or (strings.Contains $remote "?") (strings.Contains $remote "#") -}}
+		{{- $bypass = true -}}
+	{{- else -}}
+		{{- $host := lower ((urls.Parse $remote).Host | default "") -}}
+		{{- range $bad := slice "images.unsplash.com" "unsplash.com" "s.ee" "images.pexels.com" "cdn.pixabay.com" "images.weserv.nl" "wsrv.nl" "i.imgur.com" "pbs.twimg.com" "avatars.githubusercontent.com" "secure.gravatar.com" "www.gravatar.com" "i.ytimg.com" "img.youtube.com" -}}
+			{{- if or (eq $host $bad) (strings.HasSuffix $host (printf ".%s" $bad)) -}}
+				{{- $bypass = true -}}
+			{{- end -}}
+		{{- end -}}
+	{{- end -}}
+
+	{{- $isCos := in (slice "tencent-cos" "cos" "tencent") $provider -}}
+	{{- $isOss := in (slice "aliyun-oss" "oss" "aliyun") $provider -}}
+	{{- $isBitiful := in (slice "bitiful" "bitiful-s4") $provider -}}
+	{{- $isCloudflare := in (slice "cloudflare" "cloudflare-images" "cf") $provider -}}
+	{{- $isQiniu := eq $provider "qiniu" -}}
+	{{- $isUpyun := eq $provider "upyun" -}}
+	{{- $isDoge := in (slice "dogecloud" "doge") $provider -}}
+	{{- $isHuawei := in (slice "huawei-obs" "obs" "huawei") $provider -}}
+	{{- $isVolc := in (slice "volcengine-tos" "tos" "volcengine") $provider -}}
+	{{- $providerKnown := or $isCos $isOss $isBitiful $isCloudflare $isQiniu $isUpyun $isDoge $isHuawei $isVolc -}}
+
+	{{- if and $enabled $providerKnown (not $bypass) (ne $remote "") -}}
+		{{- $srcset := slice -}}
+		{{- range $w := $widths -}}
+			{{- $u := "" -}}
+			{{- if or $isCos $isQiniu $isDoge -}}
+				{{- $u = printf "%s?imageMogr2/thumbnail/%dx/format/%s/quality/%d" $remote $w $format $quality -}}
+			{{- else if $isOss -}}
+				{{- $u = printf "%s?x-oss-process=image/resize,w_%d/format,%s/quality,q_%d" $remote $w $format $quality -}}
+			{{- else if $isBitiful -}}
+				{{- $u = printf "%s?w=%d&fmt=%s&q=%d" $remote $w $format $quality -}}
+			{{- else if $isCloudflare -}}
+				{{- $cu := urls.Parse $remote -}}
+				{{- $u = printf "%s://%s/cdn-cgi/image/width=%d,quality=%d,format=%s%s" $cu.Scheme $cu.Host $w $quality $format $cu.Path -}}
+			{{- else if $isUpyun -}}
+				{{- $u = printf "%s!/fw/%d/quality/%d/format/%s" $remote $w $quality $format -}}
+			{{- else if $isHuawei -}}
+				{{- $u = printf "%s?x-image-process=image/resize,w_%d/quality,Q_%d/format,%s" $remote $w $quality $format -}}
+			{{- else if $isVolc -}}
+				{{- $u = printf "%s?x-tos-process=image/resize,w_%d/quality,Q_%d/format,%s" $remote $w $quality $format -}}
+			{{- end -}}
+			{{- if ne $u "" -}}
+				{{- $srcset = $srcset | append (printf "%s %dw" $u $w) -}}
+			{{- end -}}
+		{{- end -}}
+		<picture>
+			{{- if gt (len $srcset) 0 }}
+				<source type="image/{{ $format }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}">
+			{{- end }}
+			<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+				{{- with $class }} class="{{ . }}"{{ end }}
+				{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+				src="{{ $remote }}"
+				alt="{{ $alt }}">
+		</picture>
+	{{- else if ne $remote "" -}}
+		<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+			{{- with $class }} class="{{ . }}"{{ end }}
+			{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+			src="{{ $remote }}"
+			alt="{{ $alt }}">
+	{{- end -}}
+{{- end -}}

@@ -19,7 +19,7 @@
 	"name": "{{ .Site.Params.Author.name }}",
 	"image": {
 	"@type": "ImageObject",
-	"url": "{{ .Site.Params.Author.avatar | absURL }}"
+	"url": "{{ .Site.Params.author.image | default .Site.Params.author.avatar | absURL }}"
 	},
 	"description": "{{ .Site.Params.Author.bio }}",
 	"url": "{{ .Site.BaseURL }}"

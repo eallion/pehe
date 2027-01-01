@@ -1,7 +1,6 @@
 baseURL = 'https://www.eallion.com/'
 defaultContentLanguage = "zh-cn"
 locale = 'zh-cn'
-label = "简体中文"
 title = "eallion's Blog"
 theme = 'pehe'
 
@@ -31,3 +30,6 @@ ignoreFiles = [
   enable = true
   [[search.includes]]
     kind = 'page'
+
+[languages.zh-cn]
+  label = "简体中文"

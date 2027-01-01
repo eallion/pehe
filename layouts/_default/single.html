@@ -9,6 +9,14 @@
 {{- $showFollow = .Site.Params.showFollow -}}
 {{- end -}}
 {{- $followEnabled := eq $showFollow true -}}
+{{- $showAuthor := true -}}
+{{- if isset .Site.Params "showauthor" -}}
+{{- $showAuthor = .Site.Params.showAuthor -}}
+{{- end -}}
+{{- $authorPosition := .Site.Params.authorPosition | default "bottom" -}}
+{{- if not (in (slice "top" "bottom") $authorPosition) -}}
+{{- $authorPosition = "bottom" -}}
+{{- end -}}
 
 <div class="mx-auto max-w-[1104px]">
 
@@ -53,7 +61,7 @@
 
           <span class="article-meta-date">
             {{- $dateMachine := .Date | time.Format "2006-01-02T15:04:05-07:00" -}}
-            {{- $dateHuman := .Date | time.Format "Jan 2, 2006" -}}
+            {{- $dateHuman := .Date | time.Format (site.Params.dateFormat | default "Jan 2, 2006") -}}
             <time datetime="{{ $dateMachine }}">{{ $dateHuman }}</time>
           </span>
 
@@ -100,6 +108,12 @@
 
     </header>
 
+    {{- if and $showAuthor (eq $authorPosition "top") }}
+    <div class="mt-10">
+      {{- partial "content/author-card.html" . -}}
+    </div>
+    {{- end }}
+
     <div id="content" class="mb-14 mt-10">
       <!-- Content -->
 
@@ -111,7 +125,9 @@
 
     </div>
 
+    {{- if and $showAuthor (eq $authorPosition "bottom") -}}
     {{- partial "content/author-card.html" . -}}
+    {{- end }}
 
     {{- if $hasComments }}
     <footer id="content-footer" class="not-prose">

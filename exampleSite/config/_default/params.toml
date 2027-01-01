@@ -13,7 +13,6 @@ hero = true
 # headerSearchIcon = true
 
 selection_category = "精选"
-isoCode = "zh-cn"
 rtl = false
 dateFormat = "Jan 2, 2006"
 logo = "/eallion.webp"
@@ -28,7 +27,6 @@ mps = "浙公网安备33010602000000号"
 description = 'Gemini, Millennials, Tiger, Normie, Kōjigen, N24SWD, AIWS, Upekkha. Geeker, Gamer, Blogger.'
 keywords = ["Gemini", "Millennials", "Tiger", "Normie", "Kōjigen", "N24SWD", "AIWS", "Upekkha", "Geeker", "Gamer", "Blogger"]
 mainSections = 'blog'
-archiveSize = 0 # <- Set the desired number of posts per archive page
 
 # 是否开启外链跳转提示
 redirect = true
@@ -67,8 +65,10 @@ not_by_ai = true
 #   featureBadge = ""
 #   featureMoreText = ""
 
-# 是否全站显示作者信息
+# 是否显示文章作者卡片
 showAuthor = false
+# 作者卡片位置："bottom"（正文底部，默认）| "top"（正文上方）
+authorPosition = "bottom"
 
 # 是否在文章元数据区域显示 Markdown 源码链接按钮（需同时在 outputs.page 中启用 MARKDOWN）
 showMarkdown = true
@@ -85,11 +85,15 @@ follow = "mastodon"
 # Mastodon handle (default fallback for follow section)
 mastodonID = "@eallion@e5n.cc"
 
-# 是否显示 Follow/Newsletter 区域
-showFollow = false
-
 # Default Feature Image
 defaultFeature = "https://e.content-delivery-network.cn/ghost/content/images/custom/ce35a8bb-fbda-468c-9aa8-d3599e538566.jpg"
+
+# 封面图 CDN 处理（仅首页 hero 与「相关阅读」卡片）
+# enabled = false 时远程封面原图输出；本地封面始终走 Hugo 资源处理
+[coverImage]
+  enabled = true
+  # tencent-cos | aliyun-oss | bitiful | cloudflare | qiniu | upyun | dogecloud | huawei-obs | volcengine-tos
+  provider = "tencent-cos"
 
 # OG Image URL (for social sharing cards, optional)
 # If set, uses this API URL to generate OG images
@@ -157,12 +161,13 @@ ogImageURL = "https://og.eallion.com/api/og?title="
   url = "https://steamcommunity.com/id/eallion"
   icon = "steam"
 
-# Site.Author & Default Author (if no authors in data/authors/*.json)
-[Author]
+# Default author (fallback when no matching data/authors/<id>.json)
+[author]
   id = "eallion"
-  name = 'Charles Chin'
+  name = "Charles Chin"
+  image = "/eallion.webp"
+  headline = "Chance favors the prepared mind!"
   bio = 'Gemini, Millennials, Normie, Kōjigen, N24SWD, AIWS, Upekkha. Geeker, Gamer, Blogger.'
-  avatar = '/eallion.webp'
   email = "eallion.s+blog@gmail.com"
 
   # Brand ID with svg

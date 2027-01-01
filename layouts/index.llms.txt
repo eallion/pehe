@@ -8,33 +8,33 @@
 {{ else -}}
 > Full content for all articles is available at: {{ "llms-full.txt" | absURL }}
 {{ end }}
-{{- $pages := where .Site.RegularPages "Type" "page" -}}
+{{- $pages := where site.RegularPages "Type" "page" -}}
 {{- if $pages }}
 
 ## Pages
 
 {{ range $pages -}}
-{{- $desc := or .Summary .Description .Params.summary "" | plainify | replaceRE "\\s+" " " | replaceRE "^ | $" "" -}}
+{{- $desc := or .Summary .Description .Params.summary "" | plainify | replaceRE "\\s+" " " | strings.TrimSpace -}}
 - [{{ replace (replace .Title "[" "\\[") "]" "\\]" }}]({{ .Permalink }}){{ with $desc }}: {{ . }}{{ end }}
 {{ end -}}
 {{ end }}
 {{- $mainSections := site.Params.mainSections | default (slice "posts" "blog") -}}
-{{- $posts := where .Site.RegularPages "Section" "in" $mainSections -}}
+{{- $posts := where site.RegularPages "Section" "in" $mainSections -}}
 {{- if not $posts -}}
-  {{- $posts = where .Site.RegularPages "Type" "in" $mainSections -}}
+  {{- $posts = where site.RegularPages "Type" "in" $mainSections -}}
 {{- end -}}
 {{- if not $posts -}}
-  {{- $posts = where .Site.RegularPages "Type" "post" -}}
+  {{- $posts = where site.RegularPages "Type" "post" -}}
 {{- end -}}
 {{- if not $posts -}}
-  {{- $posts = .Site.RegularPages -}}
+  {{- $posts = site.RegularPages -}}
 {{- end -}}
 {{- if $posts }}
 
 ## Articles
 
 {{ range $posts -}}
-{{- $desc := or .Summary .Description .Params.summary "" | plainify | replaceRE "\\s+" " " | replaceRE "^ | $" "" -}}
+{{- $desc := or .Summary .Description .Params.summary "" | plainify | replaceRE "\\s+" " " | strings.TrimSpace -}}
 - [{{ replace (replace .Title "[" "\\[") "]" "\\]" }}]({{ .Permalink }}){{ with $desc }}: {{ . }}{{ end }}
 {{ end -}}
 {{ end }}

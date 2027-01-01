@@ -23,7 +23,7 @@
 
 				{{- range . }}
 
-					{{- partial "content/card.html" . -}}
+					{{- partial "content/card.html" (dict "page" . "cover" (dict "sizes" "(min-width: 768px) 320px, 100vw")) -}}
 
 				{{- end }}
 
