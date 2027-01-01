@@ -1,11 +1,20 @@
 {{ define "main" }}
 {{- $page := . -}}
 
+{{- $showComments := default true .Params.showComments -}}
+{{- $commentEnable := default true site.Params.comment.enable -}}
+{{- $hasComments := and $commentEnable (eq $showComments true) -}}
+{{- $showFollow := true -}}
+{{- if isset .Site.Params "showfollow" -}}
+{{- $showFollow = .Site.Params.showFollow -}}
+{{- end -}}
+{{- $followEnabled := eq $showFollow true -}}
+
 <div class="mx-auto max-w-[1104px]">
 
 {{- partial "content/breadcrumb.html" . -}}
 
-<div class="grid grid-cols-1 justify-between md:grid-cols-[minmax(0,43.5rem)_20rem] gap-8 lg:gap-12 mb-14">
+<div class="grid grid-cols-1 justify-between md:grid-cols-[minmax(0,43.5rem)_20rem] gap-8 lg:gap-12 {{ if and $hasComments (not $followEnabled) }}mb-0{{ else }}mb-14{{ end }}">
 
   <article id="article" class="min-w-0 prose lg:prose-lg dark:prose-invert max-w-none">
 
@@ -104,18 +113,11 @@
 
     {{- partial "content/author-card.html" . -}}
 
+    {{- if $hasComments }}
     <footer id="content-footer" class="not-prose">
-
-      {{/* 获取 front matter 中的 comments 字段的值，如果未设置则默认为 true */}}
-      {{- $showComments := default true .Params.showComments -}}
-      {{- $commentEnable := default true site.Params.comment.enable -}}
-
-      {{- if and $commentEnable (eq $showComments true) -}}
-      {{- /* 只有当 comments 为 true 时才渲染 comments.html */ -}}
       {{- partial "comments.html" . -}}
-      {{- end -}}
-
     </footer>
+    {{- end }}
 
   </article>
 
@@ -135,21 +137,16 @@
 {{- if and (ne $toc "") (ne $toc "<nav id=\"TableOfContents\"></nav>") -}}
 {{- partial "content/toc-mobile.html" . -}}
 {{- end -}}
+{{- if $followEnabled -}}
 <div class="-mt-14">
-  {{- $showFollow := true -}}
-  {{- if isset .Site.Params "showfollow" -}}
-  {{- $showFollow = .Site.Params.showFollow -}}
-  {{- end -}}
-
-  {{- if eq $showFollow true -}}
   {{- if eq .Site.Params.Follow "mastodon" -}}
   {{- partial "content/mastodon-follow.html" . -}}
   {{- else -}}
   {{/* 包含所有其他情况：未设置/空值/设置为 "newsletter"/设置为其他任何值 */}}
   {{- partial "content/newsletter.html" . -}}
   {{- end -}}
-  {{- end -}}
 </div>
+{{- end -}}
 
 {{- if strings.Contains .Content "<img" -}}
   {{- with resources.Get "js/view-image.min.js" | fingerprint -}}

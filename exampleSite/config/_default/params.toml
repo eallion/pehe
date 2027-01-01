@@ -42,6 +42,7 @@ safe_hosts = [
   "kubaicai.com"
 ]
 
+# 是否显示 "Not by AI" 徽章（文章作者卡片、首页）
 not_by_ai = true
 
 # Hero 文案与链接覆盖（可选）
