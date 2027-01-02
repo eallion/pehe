@@ -15,7 +15,7 @@
 - etc...
 
 Pehe is an open-source Hugo theme forked from [Pehtheme Hugo](https://github.com/fauzanmy/pehtheme-hugo).
-Inspired by [Material Design v3](https://m3.material.io/), lovingly crafted using [Tailwind CSS v4](https://tailwindcss.com/docs/installation/using-postcss).
+Inspired by [Material Design v3](https://m3.material.io/), lovingly crafted using [Tailwind CSS v4](https://tailwindcss.com/docs/installation/tailwind-cli).
 
 ## Screenshot
 
@@ -89,8 +89,7 @@ To get started with Pehe, follow these steps:
     │   ├── about.md
     │   └── blog
     │       └── hello-world.md
-    ├── package.json
-    └── postcss.config.js
+    └── package.json
     ```
 
 4. Start Hugo:
@@ -175,8 +174,7 @@ All keys are optional. `statsLinkUrl` and `statsFootLinkUrl` are hidden when uns
     │   ├── about.md
     │   └── blog
     │       └── hello-world.md
-    ├── package.json
-    └── postcss.config.js
+    └── package.json
     ```
 
 3. Customizing the Hugo Theme
@@ -201,7 +199,6 @@ All keys are optional. `statsLinkUrl` and `statsFootLinkUrl` are hidden when uns
    - `input.css` contains the input CSS styles for the theme.
    - `config/_default/*.toml` are the Hugo configuration files.
    - `package.json` contains the dependencies and scripts for building the theme.
-   - `postcss.config.js` configures PostCSS to use Tailwind CSS and Autoprefixer for processing CSS files.
 
 5. Run the following command to install necessary dependencies:
 

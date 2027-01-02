@@ -2980,6 +2980,9 @@
   .placeholder\:text-gray-500::placeholder {
     color: var(--color-gray-500);
   }
+  .placeholder\:text-zinc-500::placeholder {
+    color: var(--color-zinc-500);
+  }
   .before\:absolute::before {
     content: var(--tw-content);
     position: absolute;
@@ -3209,6 +3212,9 @@
     }
     .hover\:bg-zinc-200:hover {
       background-color: var(--color-zinc-200);
+    }
+    .hover\:bg-zinc-700:hover {
+      background-color: var(--color-zinc-700);
     }
     .hover\:text-blue-600:hover {
       color: var(--color-blue-600);
@@ -4391,6 +4397,9 @@
     --tw-prose-th-borders: var(--tw-prose-invert-th-borders);
     --tw-prose-td-borders: var(--tw-prose-invert-td-borders);
   }
+  .dark\:placeholder\:text-zinc-400:where(.dark, .dark *)::placeholder {
+    color: var(--color-zinc-400);
+  }
   .dark\:before\:from-zinc-400:where(.dark, .dark *)::before {
     content: var(--tw-content);
     --tw-gradient-from: var(--color-zinc-400);
@@ -4493,6 +4502,9 @@
       .dark\:hover\:bg-white\/8:where(.dark, .dark *):hover {
         background-color: color-mix(in oklab, var(--color-white) 8%, transparent);
       }
+    }
+    .dark\:hover\:bg-zinc-300:where(.dark, .dark *):hover {
+      background-color: var(--color-zinc-300);
     }
     .dark\:hover\:bg-zinc-800:where(.dark, .dark *):hover {
       background-color: var(--color-zinc-800);

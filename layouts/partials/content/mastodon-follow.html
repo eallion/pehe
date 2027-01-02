@@ -11,11 +11,6 @@
 {{- end -}}
 {{- end -}}
 
-{{- /* 2. 还没设则用硬编码默认值 */ -}}
-{{- if not $mastodonID -}}
-{{- $mastodonID = "@eallion@e5n.cc" -}}
-{{- end -}}
-
 {{- /* 3. 获取 email */ -}}
 {{- range .Site.Params.Author.social -}}
 {{- with .email -}}
@@ -31,6 +26,7 @@
 {{- $mastodonURL = printf "https://%s/@%s" $domain $user -}}
 {{- end -}}
 
+{{- if $mastodonID -}}
 <div class="max-w-7xl mx-auto my-16 rounded-3xl bg-linear-to-b from-[#6364FF] to-[#563ACC]">
 
 	<div class="flex flex-wrap p-6 lg:p-10 space-y-6 lg:space-y-0">
@@ -105,3 +101,4 @@
 	</div>
 
 </div>
+{{- end -}}

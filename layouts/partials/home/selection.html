@@ -13,7 +13,7 @@
 	<div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-3">
 
 		{{ range where $ctx.Site.RegularPages "Params.categories" "intersect" (slice $cat) | first 3 }}
-			{{- partial "content/card" . -}}
+			{{- partial "content/card" (dict "page" . "cover" (dict "sizes" "(min-width: 768px) 33vw, 100vw")) -}}
 
 		{{ end }}
 

@@ -36,6 +36,19 @@
         targetElement.classList.toggle('block', isHidden);
     }
 
+    function syncExpandedStates() {
+        toggleButtons.forEach((button) => {
+            const dataTarget = button.getAttribute('data-target') || '';
+            const targetIds = dataTarget.split(/\s+/).filter(Boolean);
+            if (!targetIds.length) return;
+            const expanded = targetIds.some((id) => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+            button.setAttribute('aria-expanded', String(expanded));
+        });
+    }
+
     toggleButtons.forEach((button) => {
         button.addEventListener("click", function () {
             const dataTarget = this.getAttribute("data-target");
@@ -47,6 +60,7 @@
                     toggleElement(targetElement);
                 }
             });
+            syncExpandedStates();
         });
     });
 
@@ -63,7 +77,9 @@
                 element.classList.add('hidden');
                 element.classList.remove('block');
             });
+            syncExpandedStates();
         }
     });
 
+    syncExpandedStates();
 })();

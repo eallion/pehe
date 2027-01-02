@@ -1,14 +1,10 @@
 // toc.js — Fumadocs Default Style TOC
-// Supports both article TOC (#toc-inner) and archive TOC (#archive-toc)
+// Supports article TOC (#toc-inner)
 
 document.addEventListener('DOMContentLoaded', () => {
   const articleToc = document.getElementById('toc-inner');
-  const archiveToc = document.getElementById('archive-toc');
-
   if (articleToc) {
     initToc(articleToc, '#content h2, #content h3, #content h4, #content h5');
-  } else if (archiveToc) {
-    initToc(archiveToc, '.archive-list h3, .archive-list h4');
   }
 });
 

@@ -18,13 +18,17 @@
 				{{- $isSafe = true -}}
 			{{- end -}}
 		{{- end -}}
-		{{- if or $isSafe (eq $host $siteHost) (hasPrefix .Destination "#") -}}
+		{{- if eq $host $siteHost -}}
+			<a href="{{ .Destination }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+		{{- else if $isSafe -}}
 			<a href="{{ .Destination }}" target="_blank" rel="noopener noreferrer"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
 		{{- else -}}
 			<a href="/go/?target={{ .Destination | base64Encode }}" target="_blank" rel="noopener noreferrer"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
 		{{- end -}}
 	{{- else -}}
-		<a href="{{ .Destination }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+		{{- $isProtocolRelative := hasPrefix .Destination "//" -}}
+		{{- $needsRel := or $isProtocolRelative (hasPrefix .Destination "mailto:") (hasPrefix .Destination "tel:") (hasPrefix .Destination "sms:") -}}
+		<a href="{{ .Destination }}"{{ if $isProtocolRelative }} target="_blank"{{ end }}{{ if $needsRel }} rel="noopener noreferrer"{{ end }}{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
 	{{- end -}}
 {{- else -}}
 	<a href="{{ .Destination }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>

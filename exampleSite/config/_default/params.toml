@@ -18,7 +18,7 @@ dateFormat = "Jan 2, 2006"
 logo = "/eallion.webp"
 slogan = "Chance favors the prepared mind!"
 slogan_hover = "机会总是垂青于有准备的人！"
-preconnect = ["https://e.content-delivery-network.cn", "https://images.eallion.com"]
+preconnect = ["https://e.content-delivery-network.cn"]
 creativecommons = "by-sa"
 startYear = 2006
 copyright_name = "eallion.com"
@@ -26,7 +26,7 @@ icp = "浙ICP备16031768号-2"
 mps = "浙公网安备33010602000000号"
 description = 'Gemini, Millennials, Tiger, Normie, Kōjigen, N24SWD, AIWS, Upekkha. Geeker, Gamer, Blogger.'
 keywords = ["Gemini", "Millennials", "Tiger", "Normie", "Kōjigen", "N24SWD", "AIWS", "Upekkha", "Geeker", "Gamer", "Blogger"]
-mainSections = 'blog'
+mainSections = ["blog"]
 
 # 是否开启外链跳转提示
 redirect = true
@@ -87,13 +87,6 @@ mastodonID = "@eallion@e5n.cc"
 
 # Default Feature Image
 defaultFeature = "https://e.content-delivery-network.cn/ghost/content/images/custom/ce35a8bb-fbda-468c-9aa8-d3599e538566.jpg"
-
-# 封面图 CDN 处理（仅首页 hero 与「相关阅读」卡片）
-# enabled = false 时远程封面原图输出；本地封面始终走 Hugo 资源处理
-[coverImage]
-  enabled = true
-  # tencent-cos | aliyun-oss | bitiful | cloudflare | qiniu | upyun | dogecloud | huawei-obs | volcengine-tos
-  provider = "tencent-cos"
 
 # OG Image URL (for social sharing cards, optional)
 # If set, uses this API URL to generate OG images
@@ -182,23 +175,6 @@ ogImageURL = "https://og.eallion.com/api/og?title="
     { steam = "https://steamcommunity.com/id/eallion" }
   ]
 
-# 是否开启 CDN 图片样式处理（StyleName）
-enableStyleName = true
-
-[StyleName]
-  # CDN 里的处理处理样式，如：https://cloud.tencent.com/document/product/436/42214
-  delimiter = "!"
-  format = "webp"
-  style = "hugo.webp"
-  featured = "hugo_featured.webp"
-  card = "hugo_card.webp"
-  list = "hugo_list.webp"
-  alt_format = "avif"
-  alt_style = "hugo.avif"
-  alt_featured = "hugo_featured.avif"
-  alt_card = "hugo_card.avif"
-  alt_list = "hugo_list.avif"
-
 [verification]
   google = "9Mvl_9FEM5JphVmp-u9ljtlChFohWuBBFjlSS89QKVU"
   bing = "68A03C00DAFAD54E3739A8D372D9371B"
@@ -218,3 +194,10 @@ enableStyleName = true
 [rssnext]
   feedId = "42331815237783556"
   userId = "41909911558319104"
+
+# 封面图 CDN 处理（仅首页 hero 与「相关阅读」卡片）
+# enabled = false 时远程封面原图输出；本地封面始终走 Hugo 资源处理
+[coverImage]
+  enabled = true
+  # tencent-cos | aliyun-oss | bitiful | cloudflare | qiniu | upyun | dogecloud | huawei-obs | volcengine-tos
+  provider = "tencent-cos"

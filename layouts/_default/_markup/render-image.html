@@ -5,6 +5,10 @@
 {{- $isRemote := or (strings.HasPrefix $src "http://") (strings.HasPrefix $src "https://") -}}
 {{- $width := "" -}}
 {{- $height := "" -}}
+{{- with .Attributes -}}
+  {{- with .width }}{{ $width = . }}{{ end -}}
+  {{- with .height }}{{ $height = . }}{{ end -}}
+{{- end -}}
 {{- if not $isRemote -}}
   {{- with $page.Resources.GetMatch $src -}}
     {{- $width = .Width -}}{{- $height = .Height -}}

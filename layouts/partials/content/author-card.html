@@ -1,5 +1,17 @@
-{{- $authorSlug := .Params.authors | default .Site.Params.author.name -}}
+{{- $authorSlug := "" -}}
+{{- with .Params.authors -}}
+	{{- if reflect.IsSlice . -}}
+		{{- $authorSlug = index . 0 -}}
+	{{- else -}}
+		{{- $authorSlug = . -}}
+	{{- end -}}
+{{- end -}}
+{{- if not $authorSlug }}{{ with .Params.author }}{{ $authorSlug = . }}{{ end }}{{ end -}}
+{{- $authorSlug = $authorSlug | default .Site.Params.author.name -}}
 {{- $authorData := index hugo.Data.authors $authorSlug -}}
+{{- if not $authorData -}}
+	{{- $authorData = index hugo.Data.authors .Site.Params.author.id -}}
+{{- end -}}
 {{- if not $authorData -}}
 	{{- $authorData = index hugo.Data.authors .Site.Params.author.name -}}
 {{- end -}}
@@ -7,7 +19,7 @@
 {{- $name := $authorData.name | default $author.name | default .Site.Title -}}
 {{- $avatar := $authorData.image | default $author.image | default $author.avatar | default .Site.Params.logo -}}
 {{- $headline := $authorData.headline | default $author.headline | default "" -}}
-{{- $id := $authorData.id | default $author.id | default "" -}}
+{{- $id := $authorData.id | default $authorSlug | default $author.id | default "" -}}
 {{- $email := $authorData.email | default $author.email | default "" -}}
 {{- $social := $authorData.social | default $author.social | default (slice) -}}
 {{- $hasEmail := false -}}

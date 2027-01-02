@@ -9,6 +9,10 @@
 				"page" .
 				"class" "h-full w-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer"
 				"sizes" "(min-width: 1024px) 600px, (min-width: 768px) 50vw, 100vw"
+				"loading" "eager"
+				"fetchpriority" "high"
+				"width" 1600
+				"height" 900
 			) -}}
 
 			{{- /* 计算文章作者 id（优先使用 frontmatter.author(s)，否则使用站点默认 Author.id） */}}

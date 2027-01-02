@@ -334,7 +334,7 @@
 				urlEl.textContent = targetUrl.href;
 				urlEl.title = targetUrl.href;
 
-				if (siteBase && (targetUrl.protocol === 'http:' || targetUrl.protocol === 'https:')) {
+				if (siteBase && (targetUrl.protocol === 'http:' || targetUrl.protocol === 'https:') && !targetUrl.searchParams.has('ref')) {
 					targetUrl.searchParams.set('ref', siteBase);
 				}
 

@@ -11,6 +11,9 @@
 {{- $sizes := .sizes | default "100vw" -}}
 {{- $loading := .loading | default "lazy" -}}
 {{- $decoding := .decoding | default "async" -}}
+{{- $fetchpriority := .fetchpriority | default "" -}}
+{{- $width := .width | default "" -}}
+{{- $height := .height | default "" -}}
 {{- $alt := .alt | default $page.Name -}}
 
 {{- $cfg := site.Params.coverImage | default dict -}}
@@ -79,6 +82,7 @@
 				<picture>
 					<source type="image/{{ $format }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}">
 					<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+						{{- with $fetchpriority }} fetchpriority="{{ . }}"{{ end }}
 						{{- with $class }} class="{{ . }}"{{ end }}
 						{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
 						src="{{ $res.RelPermalink }}"
@@ -86,6 +90,7 @@
 				</picture>
 			{{- else -}}
 				<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+					{{- with $fetchpriority }} fetchpriority="{{ . }}"{{ end }}
 					{{- with $class }} class="{{ . }}"{{ end }}
 					{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
 					src="{{ $res.RelPermalink }}"
@@ -93,17 +98,19 @@
 			{{- end -}}
 		{{- else -}}
 			<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+				{{- with $fetchpriority }} fetchpriority="{{ . }}"{{ end }}
 				{{- with $class }} class="{{ . }}"{{ end }}
 				{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
 				src="{{ $res.RelPermalink }}"
-				alt="{{ $alt }}">
+				alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}>
 		{{- end -}}
 	{{- else if $localStatic -}}
 		<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+			{{- with $fetchpriority }} fetchpriority="{{ . }}"{{ end }}
 			{{- with $class }} class="{{ . }}"{{ end }}
 			{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
 			src="{{ $cover | relURL }}"
-			alt="{{ $alt }}">
+			alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}>
 	{{- end -}}
 {{- else -}}
 	{{- $remote := $cover -}}
@@ -165,15 +172,21 @@
 				<source type="image/{{ $format }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}">
 			{{- end }}
 			<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+				{{- with $fetchpriority }} fetchpriority="{{ . }}"{{ end }}
 				{{- with $class }} class="{{ . }}"{{ end }}
 				{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+				{{- with $width }} width="{{ . }}"{{ end }}
+				{{- with $height }} height="{{ . }}"{{ end }}
 				src="{{ $remote }}"
 				alt="{{ $alt }}">
 		</picture>
 	{{- else if ne $remote "" -}}
 		<img loading="{{ $loading }}" decoding="{{ $decoding }}"
+			{{- with $fetchpriority }} fetchpriority="{{ . }}"{{ end }}
 			{{- with $class }} class="{{ . }}"{{ end }}
 			{{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+			{{- with $width }} width="{{ . }}"{{ end }}
+			{{- with $height }} height="{{ . }}"{{ end }}
 			src="{{ $remote }}"
 			alt="{{ $alt }}">
 	{{- end -}}

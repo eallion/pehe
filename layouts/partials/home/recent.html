@@ -13,7 +13,7 @@
 		{{ $filteredPages := after 1 $pages | first 9 }}
 		{{ range $filteredPages }}
 
-			{{- partial "content/card" . -}}
+			{{- partial "content/card" (dict "page" . "cover" (dict "sizes" "(min-width: 768px) 33vw, 100vw")) -}}
 
 		{{ end }}
 

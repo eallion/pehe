@@ -42,7 +42,7 @@
 	<div class="my-4">
 		<ul class="flex flex-wrap items-center space-x-4">
 			{{ range .Site.Menus.footer }}
-				{{- $isExternal := or (not .Page) (hasPrefix .URL "http") -}}
+				{{- $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") (hasPrefix .URL "//") -}}
 				<li class="inline-block">
 					<a href="{{ .URL | safeURL }}"
 						class="decoration-auto hover:underline"

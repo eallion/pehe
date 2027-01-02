@@ -1,11 +1,8 @@
 {{- $ogImage := "" -}}
-{{- if site.Params.ogImageURL -}}
-  {{- $slug := "" -}}
-  {{- if and .IsPage .Slug -}}
-    {{- $slug = .Slug -}}
-  {{- end -}}
-  {{- $ogImage = printf "%s%s" site.Params.ogImageURL $slug -}}
+{{- $fallback := .Params.image | default site.Params.defaultFeature -}}
+{{- if and site.Params.ogImageURL .IsPage .Slug -}}
+  {{- $ogImage = printf "%s%s" site.Params.ogImageURL .Slug -}}
 {{- else -}}
-  {{- $ogImage = .Params.image | default site.Params.defaultFeature -}}
+  {{- $ogImage = $fallback -}}
 {{- end -}}
 {{- return $ogImage -}}

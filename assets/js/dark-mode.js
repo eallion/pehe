@@ -1,4 +1,5 @@
-document.getElementById('theme-toggle').addEventListener('click', function() {
+const themeToggle = document.getElementById('theme-toggle');
+if (themeToggle) themeToggle.addEventListener('click', function() {
     const htmlClass = document.documentElement.classList;
     const storageKey = 'theme';
     const isDark = htmlClass.contains('dark');

@@ -1,6 +1,6 @@
 <!-- autocorrect-disable -->
 <p class="text-sm">&copy; {{- if and .Site.Params.startYear (ne (int .Site.Params.startYear) now.Year) }} {{
-  .Site.Params.startYear }} -{{ end }} {{ now.Year }}. <a href="{{ with .Site.GetPage " page" "copyright" }}{{
+  .Site.Params.startYear }} -{{ end }} {{ now.Year }}. <a href="{{ with .Site.GetPage "page" "copyright" }}{{
     .Permalink }}{{ else }}{{ .Site.BaseURL }}{{ end }}" rel="noopener noreferrer"
     class="decoration-auto hover:underline">{{ .Site.Params.copyright_name }}</a> All Rights Reserved.{{ with
   .Site.Params.icp }} <a class="inline-block decoration-auto hover:underline" href="https://beian.miit.gov.cn/"

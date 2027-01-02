@@ -1,13 +1,13 @@
 <div id="ds-header-bar" class="ds-header-bar pointer-events-auto">
   <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
     <button type="button" class="ds-nav-btn ds-menu-btn toggle-button" data-target="menu-bar" aria-label="菜单"
-      aria-controls="menu-bar">
+      aria-controls="menu-bar" aria-expanded="false">
       {{ partial "icon.html" (dict "name" "menu" "class" "h-5 w-5 text-current shrink-0") }}
     </button>
     <a href="/" class="ds-header-brand" aria-label="{{ .Site.Title }}">
       {{ with .Site.Params.logo }}
       <span class="ds-header-logo">
-        <img src="{{ . }}" alt="logo" width="28" height="28" loading="lazy">
+        <img src="{{ . }}" alt="{{ $.Site.Title }}" width="28" height="28" loading="lazy">
       </span>
       {{ else }}
       <span class="ds-header-logo ds-header-logo-fallback">

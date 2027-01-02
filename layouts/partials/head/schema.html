@@ -1,57 +1,56 @@
-<script type="application/ld+json">
-	{
-	"@context": "https://schema.org",
-	"@graph": [
-	{
-	"@type": "WebSite",
-	"@id": "{{ .Site.BaseURL }}#website",
-	"url": "{{ .Site.BaseURL }}",
-	"name": "{{ .Site.Title }}",
-	"description": "{{ .Site.Params.description }}",
-	"publisher": {
-	"@id": "{{ .Site.BaseURL }}#person"
-	},
-	"inLanguage": "{{ .Site.Language.Locale }}"
-	},
-	{
-	"@type": "Person",
-	"@id": "{{ .Site.BaseURL }}#person",
-	"name": "{{ .Site.Params.Author.name }}",
-	"image": {
-	"@type": "ImageObject",
-	"url": "{{ .Site.Params.author.image | default .Site.Params.author.avatar | absURL }}"
-	},
-	"description": "{{ .Site.Params.Author.bio }}",
-	"url": "{{ .Site.BaseURL }}"
-	}
-	{{ if .IsPage }}
-		,
-		{
-		"@type": "BlogPosting",
-		"@id": "{{ .Permalink }}",
-		"headline": "{{ .Title }}",
-		"description": {{ partial "head/description.html" . | jsonify }},
-		"datePublished": "{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}",
-		"dateModified": "{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}",
-		"url": "{{ .Permalink }}",
-		"author": {
-		"@id": "{{ .Site.BaseURL }}#person"
-		},
-		"publisher": {
-		"@id": "{{ .Site.BaseURL }}#person"
-		},
-		"image": {
-		"@type": "ImageObject",
-		"url": "{{ partial "head/og-image.html" . }}"
-		},
-		"wordCount": "{{ .WordCount }}",
-		"inLanguage": "{{ .Site.Language.Locale }}",
-		"mainEntityOfPage": {
-		"@type": "WebPage",
-		"@id": "{{ .Permalink }}"
-		}
-		}
-	{{ end }}
-	]
-	}
-</script>
+{{- $site := .Site -}}
+{{- $baseURL := $site.BaseURL -}}
+{{- $description := partial "head/description.html" . -}}
+{{- $author := $site.Params.author -}}
+{{- $personImage := $author.image | default $author.avatar | default $site.Params.logo | absURL -}}
+{{- $website := dict
+	"@type" "WebSite"
+	"@id" (printf "%s#website" $baseURL)
+	"url" $baseURL
+	"name" $site.Title
+	"description" $site.Params.description
+	"publisher" (dict "@id" (printf "%s#person" $baseURL))
+	"inLanguage" $site.Language.Locale
+-}}
+{{- $person := dict
+	"@type" "Person"
+	"@id" (printf "%s#person" $baseURL)
+	"name" $author.name
+	"image" (dict "@type" "ImageObject" "url" $personImage)
+	"description" $author.bio
+	"url" $baseURL
+-}}
+{{- $graph := slice $website $person -}}
+{{- if .IsPage -}}
+	{{- $isArticle := in $site.Params.mainSections .Type -}}
+	{{- if $isArticle -}}
+		{{- $pageNode := dict
+			"@type" "BlogPosting"
+			"@id" .Permalink
+			"headline" .Title
+			"description" $description
+			"datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+			"dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+			"url" .Permalink
+			"author" (dict "@id" (printf "%s#person" $baseURL))
+			"publisher" (dict "@id" (printf "%s#person" $baseURL))
+			"image" (dict "@type" "ImageObject" "url" (partial "head/og-image.html" .))
+			"wordCount" .WordCount
+			"inLanguage" $site.Language.Locale
+			"mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+		-}}
+		{{- $graph = $graph | append $pageNode -}}
+	{{- else -}}
+		{{- $pageNode := dict
+			"@type" "WebPage"
+			"@id" .Permalink
+			"url" .Permalink
+			"name" .Title
+			"description" $description
+			"inLanguage" $site.Language.Locale
+			"isPartOf" (dict "@id" (printf "%s#website" $baseURL))
+		-}}
+		{{- $graph = $graph | append $pageNode -}}
+	{{- end -}}
+{{- end -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>
